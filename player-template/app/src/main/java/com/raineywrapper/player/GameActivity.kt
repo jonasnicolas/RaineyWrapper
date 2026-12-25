@@ -303,6 +303,21 @@ class GameActivity : ComponentActivity() {
             showMessage("${config.title}\n\nThis game needs $names installed to play.", "Quit") { finishAndRemoveTask() }
             return
         }
+        if (emulator.openApp) {
+            val hint = config.launchHint ?: "${config.title}\n\nOpen ${emulator.name} and start this game from there."
+            showMessage(hint, "Open ${emulator.name}") {
+                val launch = packageManager.getLaunchIntentForPackage(emulator.packageName)
+                    ?: Intent(emulator.action).setComponent(ComponentName(emulator.packageName, emulator.activity))
+                try {
+                    startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    finishAndRemoveTask()
+                } catch (e: Exception) {
+                    Log.e(TAG, "Couldn't start ${emulator.name}", e)
+                    showMessage("Couldn't open ${emulator.name}: ${e.message}", "Quit") { finishAndRemoveTask() }
+                }
+            }
+            return
+        }
         val intent = Intent(emulator.action)
             .setComponent(ComponentName(emulator.packageName, emulator.activity))
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)

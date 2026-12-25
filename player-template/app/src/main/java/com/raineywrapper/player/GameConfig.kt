@@ -27,6 +27,8 @@ data class GameConfig(
     val external: List<ExternalEmulator>,
     /** BIOS files bundled under assets/game/system/, as paths relative to the core's system directory. */
     val systemFiles: List<String>,
+    /** Shown before opening an emulator that can't be launched straight into the game (plain Winlator + .exe). */
+    val launchHint: String?,
 ) {
     data class ExternalEmulator(
         val name: String,
@@ -37,6 +39,8 @@ data class GameConfig(
         val extra: String?,
         /** Hand over the plain file path instead of a content:// URI (NetherSX2 checks the file exists by path). */
         val passPath: Boolean,
+        /** Open the emulator app itself; used when the emulator can't be launched into a specific game file. */
+        val openApp: Boolean,
     )
 
     companion object {
@@ -63,10 +67,12 @@ data class GameConfig(
                             e.getString("name"), e.getString("package"), e.getString("activity"),
                             e.optString("action", "android.intent.action.VIEW"), e.optString("extra").ifEmpty { null },
                             e.optString("uri") == "path",
+                            e.optBoolean("openApp", false),
                         )
                     }
                 } ?: emptyList(),
                 systemFiles = obj.optJSONArray("systemFiles")?.let { arr -> List(arr.length()) { arr.getString(it) } } ?: emptyList(),
+                launchHint = obj.optString("launchHint").ifEmpty { null },
             )
         }
     }

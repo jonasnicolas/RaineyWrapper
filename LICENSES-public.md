@@ -28,6 +28,9 @@ source code is in `RaineyWrapper-source.zip` alongside this file.
 | apksig 9.5.0 | signing apps | Apache-2.0 | https://android.googlesource.com/platform/tools/apksig |
 | Bouncy Castle 1.86 | signing keys | MIT | https://www.bouncycastle.org |
 | AndroidX, Kotlin | app framework | Apache-2.0 | https://developer.android.com/jetpack/androidx |
+| Apache Commons Compress 1.28.0 | unpacking .7z archives | Apache-2.0 | https://commons.apache.org/proper/commons-compress/ |
+| XZ for Java 1.10 | LZMA/LZMA2 for .7z | 0BSD | https://tukaani.org/xz/java.html |
+| libarchive-android 1.1.6 | unpacking .rar archives | Apache-2.0 / BSD-2-Clause | https://github.com/zhanghai/libarchive-android |
 
 The emulator cores are the libretro buildbot nightly builds for Android arm64-v8a
 (https://buildbot.libretro.com/nightly/android/latest/arm64-v8a/) from 29–30 October 2026.
@@ -49,6 +52,7 @@ AGPL-licensed component above, at no more than the cost of physically performing
   Eden also needs your own prod.keys and firmware. Asterwake can also play some Switch games.
 - **Nintendo Switch 2** games are played in Asterwake, a separate app you install yourself.
   Asterwake also needs your own prod.keys, and each game must be Prepared in Asterwake first.
+- **PC (Windows)** games are played in Winlator or a Winlator fork, a separate app you install yourself.
 
 ## Sharing the game apps you create
 

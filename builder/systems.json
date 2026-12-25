@@ -1,5 +1,5 @@
 {
-  "_comment": "Maps ROM file extensions to a system. 'core' is the libretro buildbot core name (cores/fetch_cores.sh <core>). When an extension belongs to several systems, the one whose 'folders' contains the ROM's folder name wins, else the first listed. 'external' systems have no bundled core: the game app launches an installed emulator app instead (on-device converter only). 'bios' lists optional BIOS file names (relative to the core's system folder) that the on-device converter bundles when it finds them in a bios folder. An external emulator with \"uri\": \"path\" gets the plain file path instead of a content:// URI (NetherSX2 checks the file exists by path). 'publicCore' replaces a non-commercially licensed core with a GPL-compatible one in the public (distributable) build of the converter: ./raineywrapper converter --public. A 'bios' entry may end in '*.bin' (any matching file is accepted, e.g. PS2 BIOS dumps have model-specific names); 'biosRequired' means the game can't start without one. Files named '*.xiso.iso' are treated as extension 'xiso' (Xbox), wherever they are. 'coreNames' gives each core's display name, and an external emulator's optional 'url' links to it; both are used by ./raineywrapper readme, which writes the supported-systems tables in README.md and README-public.txt. A system's optional 'note' is shown on the convert screen and in those tables. PS3 discs (volume name PS3VOLUME) are recognised from their header, like GameCube and Wii discs. Switch games open in Eden (or another listed Eden package) and need prod.keys and firmware installed in that emulator. Switch 2 games, and Switch 1 games when Asterwake is chosen, open in Asterwake: pass the file path in the 'game' extra, because Asterwake opens games by path.",
+  "_comment": "Maps ROM file extensions to a system. 'core' is the libretro buildbot core name (cores/fetch_cores.sh <core>). When an extension belongs to several systems, the one whose 'folders' contains the ROM's folder name wins, else the first listed. 'external' systems have no bundled core: the game app launches an installed emulator app instead (on-device converter only). 'bios' lists optional BIOS file names (relative to the core's system folder) that the on-device converter bundles when it finds them in a bios folder. An external emulator with \"uri\": \"path\" gets the plain file path instead of a content:// URI (NetherSX2 checks the file exists by path). 'publicCore' replaces a non-commercially licensed core with a GPL-compatible one in the public (distributable) build of the converter: ./raineywrapper converter --public. A 'bios' entry may end in '*.bin' (any matching file is accepted, e.g. PS2 BIOS dumps have model-specific names); 'biosRequired' means the game can't start without one. Files named '*.xiso.iso' are treated as extension 'xiso' (Xbox), wherever they are. 'coreNames' gives each core's display name, and an external emulator's optional 'url' links to it; both are used by ./raineywrapper readme, which writes the supported-systems tables in README.md and README-public.txt. A system's optional 'note' is shown on the convert screen and in those tables. PS3 discs (volume name PS3VOLUME) are recognised from their header, like GameCube and Wii discs. Switch games open in Eden (or another listed Eden package) and need prod.keys and firmware installed in that emulator. Switch 2 games, and Switch 1 games when Asterwake is chosen, open in Asterwake: pass the file path in the 'game' extra, because Asterwake opens games by path. A system's optional 'setupSteps' are shown when no compatible emulator is installed. An external emulator may set 'openApp': true to launch the emulator itself instead of handing over the game file, and optional 'extensions' so one system can launch .desktop shortcuts into the game while .exe files only open Winlator. PC games open in Winlator or a maintained fork; official Winlator cannot be launched straight into an EXE.",
   "coreNames": {
     "mgba": "mGBA",
     "snes9x": "Snes9x",
@@ -243,6 +243,11 @@
           "activity": "com.rfandango.haku_x.LauncherActivity",
           "action": "android.intent.action.VIEW"
         }
+      ],
+      "setupSteps": [
+        "Tap the button below to open the hakuX install guide, then install hakuX.",
+        "Open hakuX once and allow any permissions it asks for.",
+        "Come back to RaineyWrapper. It checks again automatically."
       ]
     },
     "ps3": {
@@ -265,6 +270,11 @@
           "action": "aenu.intent.action.APS3E",
           "extra": "iso_uri"
         }
+      ],
+      "setupSteps": [
+        "Tap the button below to open aPS3e on the Play Store, then install it.",
+        "Open aPS3e and install the PS3 firmware it asks for (from your own console or Sony's official firmware file).",
+        "Come back to RaineyWrapper. It checks again automatically."
       ]
     },
     "switch": {
@@ -337,6 +347,14 @@
           "extra": "game",
           "uri": "path"
         }
+      ],
+      "setupSteps": [
+        "Tap a button below to download Eden (Standard APK on most handhelds) or Asterwake.",
+        "Install the emulator, then open it once and allow file access.",
+        "In Eden or Asterwake, install prod.keys dumped from your own Switch.",
+        "In Eden, also install firmware dumped from your Switch.",
+        "If you use Asterwake, add the game there and tap Prepare.",
+        "Come back to RaineyWrapper. It checks again automatically."
       ]
     },
     "switch2": {
@@ -366,6 +384,90 @@
           "action": "android.intent.action.VIEW",
           "extra": "game",
           "uri": "path"
+        }
+      ],
+      "setupSteps": [
+        "Tap the button below to download Asterwake, then install the APK.",
+        "Open Asterwake and add your own prod.keys (and title.keys if it asks).",
+        "Tap Add game, pick this dump, then tap Prepare. Keep the handheld charging until it finishes.",
+        "Come back to RaineyWrapper. It checks again automatically."
+      ]
+    },
+    "windows": {
+      "name": "PC (Windows)",
+      "extensions": [
+        "exe",
+        "desktop"
+      ],
+      "folders": [
+        "pc",
+        "windows",
+        "winlator",
+        "pc games",
+        "pcgames"
+      ],
+      "note": "a .exe opens Winlator; convert a Cmod .desktop shortcut for one-tap launch",
+      "setupSteps": [
+        "Tap a button below to download Winlator Cmod (recommended) or official Winlator, then install the APK.",
+        "Open Winlator once and finish the first-run setup so it can create a container.",
+        "Put the PC game folder on this device (the .exe plus its data files).",
+        "For one-tap launch with Winlator Cmod: open the container, create a shortcut for the game, then Export for Frontend and convert that .desktop file.",
+        "Come back to RaineyWrapper. It checks again automatically."
+      ],
+      "external": [
+        {
+          "name": "Winlator Cmod",
+          "url": "https://github.com/coffincolors/winlator/releases",
+          "package": "com.winlator.cmod",
+          "activity": "com.winlator.cmod.XServerDisplayActivity",
+          "action": "android.intent.action.VIEW",
+          "extra": "shortcut_path",
+          "uri": "path",
+          "extensions": [
+            "desktop"
+          ]
+        },
+        {
+          "name": "Winlator Cmod",
+          "url": "https://github.com/coffincolors/winlator/releases",
+          "package": "com.winlator.cmod",
+          "activity": "com.winlator.cmod.MainActivity",
+          "action": "android.intent.action.MAIN",
+          "openApp": true,
+          "extensions": [
+            "exe"
+          ]
+        },
+        {
+          "name": "Winlator Ludashi",
+          "url": "https://github.com/StevenMXZ/Winlator-Ludashi/releases",
+          "package": "com.ludashi.benchmark",
+          "activity": "com.winlator.cmod.XServerDisplayActivity",
+          "action": "android.intent.action.VIEW",
+          "extra": "shortcut_path",
+          "uri": "path",
+          "extensions": [
+            "desktop"
+          ]
+        },
+        {
+          "name": "Winlator Ludashi",
+          "url": "https://github.com/StevenMXZ/Winlator-Ludashi/releases",
+          "package": "com.ludashi.benchmark",
+          "activity": "com.winlator.cmod.MainActivity",
+          "action": "android.intent.action.MAIN",
+          "openApp": true,
+          "extensions": [
+            "exe"
+          ]
+        },
+        {
+          "name": "Winlator",
+          "url": "https://github.com/brunodev85/winlator/releases",
+          "package": "com.winlator",
+          "activity": "com.winlator.MainActivity",
+          "action": "android.intent.action.MAIN",
+          "openApp": true
         }
       ]
     }

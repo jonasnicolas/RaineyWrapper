@@ -46,11 +46,17 @@ class ConvertActivity : GamepadActivity() {
     }
 
     private lateinit var romFile: File
+    private lateinit var pickedFile: File
     private lateinit var source: GameSource
     private lateinit var systems: List<GameSystem>
     private var image: File? = null
     private var busy = false
     private var previewJob: Job? = null
+    private var unpackedDir: File? = null
+    private var keepUnpacked = false
+    private var showingSetup = false
+    private var extractProgress: ProgressBar? = null
+    private var extractStatus: TextView? = null
 
     private lateinit var form: LinearLayout
     private lateinit var iconView: ImageView
@@ -77,7 +83,8 @@ class ConvertActivity : GamepadActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        romFile = File(intent.getStringExtra(EXTRA_ROM)!!)
+        pickedFile = File(intent.getStringExtra(EXTRA_ROM)!!)
+        romFile = pickedFile
         systems = Systems.all(this)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -85,6 +92,78 @@ class ConvertActivity : GamepadActivity() {
             }
         })
 
+        if (Archives.isArchive(pickedFile)) {
+            unpackThenContinue()
+        } else {
+            continueAfterReady()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (showingSetup && ::source.isInitialized && installedFor(source).isNotEmpty()) {
+            showingSetup = false
+            image = matchingImage()
+            buildForm()
+        }
+    }
+
+    override fun onDestroy() {
+        if (!keepUnpacked) Archives.cleanup(unpackedDir)
+        super.onDestroy()
+    }
+
+    private fun unpackThenContinue() {
+        busy = true
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(32), dp(32), dp(32), dp(32))
+        }
+        box.addView(label("Unpacking ${pickedFile.name}", 20f).apply { gravity = Gravity.CENTER })
+        extractStatus = label("Checking free space…", 15f, Palette.SUBTLE).apply {
+            gravity = Gravity.CENTER
+            setPadding(0, dp(12), 0, dp(12))
+        }
+        box.addView(extractStatus)
+        extractProgress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 1000
+            isIndeterminate = true
+        }
+        box.addView(extractProgress, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        setContentView(box)
+
+        lifecycleScope.launch {
+            try {
+                val dest = Archives.unpackDir(pickedFile)
+                unpackedDir = dest
+                withContext(Dispatchers.IO) {
+                    Archives.extract(this@ConvertActivity, pickedFile, dest) { text, p ->
+                        runOnUiThread {
+                            extractStatus?.text = text
+                            extractProgress?.isIndeterminate = p == null
+                            if (p != null) extractProgress?.progress = (p * 1000).toInt()
+                        }
+                    }
+                }
+                romFile = Archives.findGame(this@ConvertActivity, dest, pickedFile.name)
+                busy = false
+                continueAfterReady()
+            } catch (e: UserError) {
+                busy = false
+                Archives.cleanup(unpackedDir)
+                unpackedDir = null
+                showFatal(e.message!!)
+            } catch (e: Exception) {
+                busy = false
+                Archives.cleanup(unpackedDir)
+                unpackedDir = null
+                showFatal("Couldn't unpack ${pickedFile.name}: ${e.message}")
+            }
+        }
+    }
+
+    private fun continueAfterReady() {
         source = try {
             GameSource.resolve(this, romFile)
         } catch (e: UserError) {
@@ -94,8 +173,54 @@ class ConvertActivity : GamepadActivity() {
             showFatal("Couldn't read ${romFile.name}: ${e.message}")
             return
         }
+        if (source.system.isExternal && installedFor(source).isEmpty()) {
+            showSetup()
+            return
+        }
         image = matchingImage()
         buildForm()
+    }
+
+    private fun installedFor(game: GameSource) =
+        game.system.emulatorsFor(game.file).filter { isInstalled(it) }.distinctBy { it.packageName }
+
+    private fun showSetup() {
+        showingSetup = true
+        val system = source.system
+        val emulators = system.emulatorsFor(romFile).distinctBy { it.name + it.url }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(28), dp(20), dp(28), dp(20))
+        }
+        box.addView(label("Install an emulator first", 22f))
+        box.addView(label(
+            "${system.name} games open in a separate app. RaineyWrapper does not include that emulator.",
+            15f, Palette.SUBTLE,
+        ).apply { setPadding(0, dp(8), 0, dp(12)) })
+        val steps = system.setupSteps.ifEmpty {
+            listOf(
+                "Install ${emulators.joinToString(" or ") { it.name }}.",
+                "Open it once and finish its first-run setup.",
+                "Come back to RaineyWrapper. It checks again automatically.",
+            )
+        }
+        steps.forEachIndexed { i, step ->
+            box.addView(label("${i + 1}. $step", 16f).apply { setPadding(0, dp(4), 0, dp(4)) })
+        }
+        var firstButton: android.widget.Button? = null
+        emulators.forEach { emulator ->
+            val url = emulator.url ?: return@forEach
+            val open = button("Get ${emulator.name}", primary = firstButton == null) {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+            }
+            box.addView(open, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)).apply { topMargin = dp(10) })
+            if (firstButton == null) firstButton = open
+        }
+        val back = button("Back") { finish() }
+        box.addView(back, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(48)).apply { topMargin = dp(10) })
+        setContentView(ScrollView(this).apply { addView(box) })
+        defaultAction = firstButton ?: back
+        (firstButton ?: back).requestFocus()
     }
 
     /**
@@ -103,13 +228,15 @@ class ConvertActivity : GamepadActivity() {
      * that frontends commonly use, e.g. "snes/Game.sfc" + "snes/images/Game.jpg".
      */
     private fun matchingImage(): File? {
-        val dir = romFile.parentFile ?: return null
+        val dirs = listOfNotNull(romFile.parentFile, pickedFile.parentFile).distinctBy { it.absolutePath }
+        if (dirs.isEmpty()) return null
         val stems = setOf(
             romFile.nameWithoutExtension.lowercase(),
+            pickedFile.nameWithoutExtension.lowercase(),
             File(source.displayName).nameWithoutExtension.lowercase(),
             titleFromFileName(source.displayName).lowercase(),
         )
-        val folders = listOf(dir) + IMAGE_FOLDERS.map { File(dir, it) }
+        val folders = dirs + dirs.flatMap { dir -> IMAGE_FOLDERS.map { File(dir, it) } }
         return folders.asSequence()
             .filter { it.isDirectory }
             .flatMap { it.listFiles().orEmpty().asSequence() }
@@ -124,7 +251,8 @@ class ConvertActivity : GamepadActivity() {
         setContentView(ScrollView(this).apply { addView(form) })
 
         form.addView(label("Convert game", 22f))
-        form.addView(label(romFile.absolutePath, 13f, Palette.SUBTLE).apply { setPadding(0, dp(2), 0, dp(14)) })
+        val pathText = if (pickedFile != romFile) "${pickedFile.name}  →  ${romFile.absolutePath}" else romFile.absolutePath
+        form.addView(label(pathText, 13f, Palette.SUBTLE).apply { setPadding(0, dp(2), 0, dp(14)) })
 
         // Icon + title side by side; handhelds are landscape.
         val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -170,7 +298,11 @@ class ConvertActivity : GamepadActivity() {
                     val chosen = systems[position]
                     if (chosen != source.system) {
                         source = runCatching { GameSource.resolve(this@ConvertActivity, romFile, chosen) }.getOrElse { source }
-                        applyStorageDefault()
+                        if (source.system.isExternal && installedFor(source).isEmpty()) {
+                            showSetup()
+                        } else {
+                            applyStorageDefault()
+                        }
                     }
                 }
                 override fun onNothingSelected(p: AdapterView<*>?) {}
@@ -238,7 +370,7 @@ class ConvertActivity : GamepadActivity() {
         val link = source.canLink && (source.system.disc || external)
         (if (link) linkRadio else embedRadio).isChecked = true
 
-        installedEmulators = source.system.external.filter { isInstalled(it) }.distinctBy { it.packageName }
+        installedEmulators = installedFor(source)
         emulatorLabel.visibility = if (external) View.VISIBLE else View.GONE
         emulatorSpinner.visibility = if (external && installedEmulators.isNotEmpty()) View.VISIBLE else View.GONE
         emulatorSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, emulatorSpinnerLabels())
@@ -268,7 +400,7 @@ class ConvertActivity : GamepadActivity() {
     /** The chosen emulator first, then the rest as fallbacks if it's uninstalled later. */
     private fun emulatorOrder(): List<ExternalEmulator> {
         val chosen = installedEmulators.getOrNull(emulatorSpinner.selectedItemPosition)
-        return listOfNotNull(chosen) + source.system.external.filter { it != chosen }
+        return listOfNotNull(chosen) + source.system.emulatorsFor(source.file).filter { it != chosen }
     }
 
     private fun currentTitle() = titleInput.text.toString().trim().ifEmpty { titleFromFileName(source.displayName) }
@@ -291,11 +423,19 @@ class ConvertActivity : GamepadActivity() {
         source.system.note?.let { lines += "Note: ${it.replaceFirstChar { c -> c.uppercase() }}." }
         if (source.system.isExternal) {
             if (installedEmulators.isEmpty()) {
-                val names = source.system.external.map { it.name }.distinct().joinToString(" or ")
+                val names = source.system.emulatorsFor(source.file).map { it.name }.distinct().joinToString(" or ")
                 lines += "⚠ Install $names first; this game app opens the game in it."
             } else {
-                lines += "Opens in ${installedEmulators.getOrNull(emulatorSpinner.selectedItemPosition)?.name ?: installedEmulators.first().name}. " +
-                    "The game app asks once for file access, then hands the file over."
+                val emulator = installedEmulators.getOrNull(emulatorSpinner.selectedItemPosition) ?: installedEmulators.first()
+                lines += if (emulator.openApp) {
+                    "Opens ${emulator.name}. Official Winlator cannot jump straight into a .exe, so start the game from Winlator. " +
+                        "Game file: ${romFile.absolutePath}"
+                } else {
+                    "Opens in ${emulator.name}. The game app asks once for file access, then hands the file over."
+                }
+            }
+            if (unpackedDir != null && (source.system.disc || source.system.isExternal)) {
+                lines += "Unpacked files stay in ${unpackedDir!!.absolutePath} so the game can keep reading them."
             }
         } else if (embedRadio.isChecked) {
             val need = Converter.spaceNeeded(source, true)
@@ -329,6 +469,10 @@ class ConvertActivity : GamepadActivity() {
             startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             return
         }
+        if (source.system.isExternal && installedFor(source).isEmpty()) {
+            showSetup()
+            return
+        }
         val request = Converter.Request(
             source, currentTitle(), appIdFor(currentTitle()), image, embedRadio.isChecked,
             if (source.system.isExternal) emulatorOrder() else emptyList(),
@@ -345,7 +489,14 @@ class ConvertActivity : GamepadActivity() {
                     runOnUiThread { progress.progress = (p * 1000).toInt() }
                 }
                 when (result) {
-                    is Installer.Result.Success -> showDone(request)
+                    is Installer.Result.Success -> {
+                        keepUnpacked = unpackedDir != null && !request.embed
+                        if (!keepUnpacked) {
+                            Archives.cleanup(unpackedDir)
+                            unpackedDir = null
+                        }
+                        showDone(request)
+                    }
                     is Installer.Result.Failure -> showError(result.message)
                 }
             } catch (e: UserError) {

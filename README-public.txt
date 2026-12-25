@@ -14,31 +14,34 @@ SUPPORTED SYSTEMS
 -----------------
 <<systems-list:start>>
 Built in (nothing else to install):
-  - Game Boy Advance                             (.gba)
-  - Game Boy / Game Boy Color                    (.gb .gbc .sgb)
-  - PlayStation                                  (.cue .chd .pbp)
-  - Super Nintendo                               (.sfc .smc .swc .fig)
-  - Sega Genesis / Mega Drive                    (.md .gen .smd .bin)
-  - Sega Master System                           (.sms)
-  - Sega Game Gear                               (.gg)
-  - Nintendo 64                                  (.n64 .z64 .v64)
-  - Sega Dreamcast                               (.chd .cdi .gdi .cue)
-  - PlayStation 2 (needs your own BIOS)          (.iso .chd .cso .cue)
-  - PlayStation Portable                         (.iso .cso .pbp .chd)
-  - GameCube                                     (.iso .rvz .gcm .gcz .ciso)
-  - Wii                                          (.wbfs .iso .rvz .wia .gcz .ciso)
+  - Game Boy Advance                                                      (.gba)
+  - Game Boy / Game Boy Color                                             (.gb .gbc .sgb)
+  - PlayStation                                                           (.cue .chd .pbp)
+  - Super Nintendo                                                        (.sfc .smc .swc .fig)
+  - Sega Genesis / Mega Drive                                             (.md .gen .smd .bin)
+  - Sega Master System                                                    (.sms)
+  - Sega Game Gear                                                        (.gg)
+  - Nintendo 64                                                           (.n64 .z64 .v64)
+  - Sega Dreamcast                                                        (.chd .cdi .gdi .cue)
+  - PlayStation 2 (needs your own BIOS)                                   (.iso .chd .cso .cue)
+  - PlayStation Portable                                                  (.iso .cso .pbp .chd)
+  - GameCube                                                              (.iso .rvz .gcm .gcz .ciso)
+  - Wii                                                                   (.wbfs .iso .rvz .wia .gcz .ciso)
 
 Needs an emulator app installed (the game's icon opens it straight into the game):
-  - Xbox: opens in hakuX                         (.xiso.iso .iso)
-  - PlayStation 3: opens in aPS3e                (.iso)
+  - Xbox: opens in hakuX                                                  (.xiso.iso .iso)
+  - PlayStation 3: opens in aPS3e                                         (.iso)
       Install the PS3 firmware in aPS3e first.
-  - Nintendo Switch: opens in Eden or Asterwake  (.nsp .xci .nsz .xcz .nca .nro)
+  - Nintendo Switch: opens in Eden or Asterwake                           (.nsp .xci .nsz .xcz .nca .nro)
       Install prod.keys in Eden or Asterwake first.
-  - Nintendo Switch 2: opens in Asterwake        (.nup .nsp .xci .nsz .xcz)
+  - Nintendo Switch 2: opens in Asterwake                                 (.nup .nsp .xci .nsz .xcz)
       Prepare the game in Asterwake first.
+  - PC (Windows): opens in Winlator Cmod or Winlator Ludashi or Winlator  (.exe .desktop)
+      A .exe opens Winlator; convert a Cmod .desktop shortcut for one-tap launch.
 <<systems-list:end>>
 
-ROMs inside .zip files work for cartridge systems.
+Games inside .zip, .rar or .7z archives work too, including disc images.
+RaineyWrapper unpacks the archive, then continues with the game inside.
 
 
 INSTALLING
@@ -52,14 +55,17 @@ INSTALLING
 CONVERTING A GAME
 -----------------
 1. Browse to a game and select it (with the d-pad and A, or by touch).
-2. Check the title and icon. A cover image with the same name as the game, in the
+   .zip, .rar and .7z archives are unpacked first, with a progress display.
+2. If the game needs a separate emulator and it isn't installed, follow the
+   setup screen, install the emulator, then come back.
+3. Check the title and icon. A cover image with the same name as the game, in the
    same folder or in an "images" / "covers" / "boxart" folder next to it, is used
    automatically. You can also pick one yourself.
-3. Choose where the game lives:
+4. Choose where the game lives:
      - Put the game inside the app: works on its own; uses extra storage.
      - Play from where the file is now: small app, but keep the game file where it is.
    Disc-based games (PS1, PSP, PS2, Dreamcast, GameCube, Wii) default to the second option.
-4. Press "Convert and install" and confirm Android's install prompt.
+5. Press "Convert and install" and confirm Android's install prompt.
 
 The first time, Android asks you to allow RaineyWrapper to install apps.
 
@@ -131,6 +137,18 @@ classic emulator: each game is prepared once into a pack, then plays like an app
 
 .nup files are always treated as Switch 2. For .nsp, .xci, .nsz or .xcz dumps, put the file
 in a folder named switch2. Asterwake is tuned for Snapdragon handhelds.
+
+
+PC (WINDOWS)
+------------
+PC games open in Winlator, which you install separately. RaineyWrapper does not
+include Winlator. Pick the game's .exe (browse into the game folder if needed).
+
+Official Winlator cannot be launched straight into a specific .exe from another
+app. The game icon therefore opens Winlator and shows the path of the .exe to run.
+
+For one-tap launch, install Winlator Cmod, create a shortcut for the game, use
+Export for Frontend, then convert that .desktop file in RaineyWrapper.
 
 
 LICENSE

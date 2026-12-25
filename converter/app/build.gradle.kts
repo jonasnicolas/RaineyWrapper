@@ -77,4 +77,10 @@ dependencies {
     // Creating and reading the signing key (MIT)
     implementation("org.bouncycastle:bcprov-jdk18on:1.86")
     implementation("org.bouncycastle:bcpkix-jdk18on:1.86")
+    // .7z archives (Apache-2.0) and LZMA/LZMA2 (0BSD). XZ is optional in Compress but required at runtime for 7z.
+    implementation("org.apache.commons:commons-compress:1.28.0")
+    implementation("org.tukaani:xz:1.10")
+    // .rar / .rar5 extraction. libarchive is BSD-2-Clause; this Android wrapper is Apache-2.0.
+    // junrar is UnRAR-licensed and is not GPL-3.0 compatible, so it is not used.
+    implementation("me.zhanghai.android.libarchive:library:1.1.6")
 }

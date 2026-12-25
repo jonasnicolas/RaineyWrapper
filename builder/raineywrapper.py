@@ -146,20 +146,77 @@ class RomSet:
 TRACK_EXTENSIONS = {"bin", "img", "wav", "iso"}
 
 
-def resolve_rom(path: Path, systems: dict, workdir: Path) -> tuple[RomSet, dict]:
-    """Works out the game's files (extracting a .zip if needed) and its system."""
+ARCHIVE_EXTENSIONS = {"zip", "rar", "7z"}
+
+
+def _safe_extract_path(dest: Path, name: str) -> Path:
+    cleaned = name.replace("\\", "/").lstrip("/")
+    if not cleaned or ".." in Path(cleaned).parts:
+        raise BuildError(f"archive contains an unsafe path: {name}")
+    target = (dest / cleaned).resolve()
+    if dest.resolve() not in target.parents and target != dest.resolve():
+        raise BuildError(f"archive contains an unsafe path: {name}")
+    return target
+
+
+def extract_archive(path: Path, dest: Path) -> None:
+    """Unpacks .zip / .7z / .rar into dest. RAR needs bsdtar, unar or 7z on the PATH."""
+    dest.mkdir(parents=True, exist_ok=True)
     ext = path.suffix.lower().lstrip(".")
     if ext == "zip":
         with zipfile.ZipFile(path) as zf:
-            names = [n for n in zf.namelist() if not n.endswith("/")]
-            playable = [n for n in names if Path(n).suffix.lower().lstrip(".") in systems]
-            if not playable:
-                raise BuildError(f"{path.name}: no supported ROM inside the zip (supported: {', '.join(sorted(systems))})")
-            out = workdir / "unzipped"
-            zf.extractall(out, members=names)
-            # Prefer a .cue (it pulls in its tracks) over loose files.
-            playable.sort(key=lambda n: Path(n).suffix.lower() not in (".cue", ".gdi"))
-            return resolve_rom(out / playable[0], systems, workdir)
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                target = _safe_extract_path(dest, info.filename)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with zf.open(info) as src, target.open("wb") as out:
+                    shutil.copyfileobj(src, out)
+        return
+    if ext == "7z":
+        try:
+            import py7zr
+        except ImportError as e:
+            raise BuildError("Unpacking .7z needs the py7zr package. Run ./raineywrapper once so it can install builder requirements.") from e
+        with py7zr.SevenZipFile(path, "r") as zf:
+            if zf.needs_password():
+                raise BuildError(f"{path.name} is password-protected; extract it yourself first")
+            zf.extractall(dest)
+        dest_resolved = dest.resolve()
+        for extracted in dest.rglob("*"):
+            if dest_resolved not in extracted.resolve().parents and extracted.resolve() != dest_resolved:
+                raise BuildError(f"{path.name}: archive contains an unsafe path")
+        return
+    if ext == "rar":
+        for cmd in (
+            ["bsdtar", "-xf", str(path), "-C", str(dest)],
+            ["unar", "-o", str(dest), str(path)],
+            ["7z", "x", f"-o{dest}", str(path)],
+        ):
+            if shutil.which(cmd[0]):
+                result = subprocess.run(cmd, capture_output=True, text=True)
+                if result.returncode == 0:
+                    return
+        raise BuildError(
+            f"{path.name}: unpacking .rar on the computer needs bsdtar, unar or 7z installed. "
+            "Or extract the archive yourself and pass the game file."
+        )
+    raise BuildError(f"{path.name}: unsupported archive type '.{ext}'")
+
+
+def resolve_rom(path: Path, systems: dict, workdir: Path) -> tuple[RomSet, dict]:
+    """Works out the game's files (extracting a .zip/.rar/.7z if needed) and its system."""
+    ext = path.suffix.lower().lstrip(".")
+    if ext in ARCHIVE_EXTENSIONS:
+        out = workdir / "unpacked"
+        extract_archive(path, out)
+        files = [p for p in out.rglob("*") if p.is_file() and not p.name.startswith(".")]
+        sheets = [p for p in files if p.suffix.lower() in (".cue", ".gdi")]
+        playable = sheets or [p for p in files if p.suffix.lower().lstrip(".") in systems]
+        if not playable:
+            raise BuildError(f"{path.name}: no supported ROM inside the archive (supported: {', '.join(sorted(systems))})")
+        playable.sort(key=lambda p: (p.suffix.lower() not in (".cue", ".gdi"), len(p.parts), -p.stat().st_size))
+        return resolve_rom(playable[0], systems, workdir)
 
     if ext in TRACK_EXTENSIONS and path.with_suffix(".cue").exists():
         raise BuildError(f"{path.name} is a disc track; pass its .cue file instead: {path.with_suffix('.cue').name}")
@@ -167,7 +224,7 @@ def resolve_rom(path: Path, systems: dict, workdir: Path) -> tuple[RomSet, dict]
         hint = ""
         if ext in TRACK_EXTENSIONS and path.with_suffix(".cue").exists():
             hint = f"\n  This looks like a disc track; pass the .cue file instead: {path.with_suffix('.cue').name}"
-        raise BuildError(f"{path.name}: unsupported file type '.{ext}' (supported: {', '.join(sorted(systems))}, zip){hint}")
+        raise BuildError(f"{path.name}: unsupported file type '.{ext}' (supported: {', '.join(sorted(systems))}, zip, rar, 7z){hint}")
 
     system = pick_system(systems, ext, path)
     if ext == "cue":
@@ -656,7 +713,7 @@ def main() -> int:
     sub = parser.add_subparsers(dest="command", required=True)
 
     b = sub.add_parser("build", help="build an APK from a ROM")
-    b.add_argument("rom", type=Path, help="ROM file (or a .zip containing one)")
+    b.add_argument("rom", type=Path, help="ROM file (or a .zip / .rar / .7z containing one)")
     b.add_argument("--title", help="app name shown on the launcher (default: from the file name)")
     b.add_argument("--icon", type=Path, help="PNG/JPG for the launcher icon (default: generated from the title)")
     b.add_argument("--package-suffix", help=f"use {APP_ID_PREFIX}.<suffix> instead of a name derived from the title")
