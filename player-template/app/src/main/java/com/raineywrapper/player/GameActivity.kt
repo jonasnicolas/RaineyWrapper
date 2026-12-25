@@ -297,7 +297,7 @@ class GameActivity : ComponentActivity() {
             }
             return
         }
-        val emulator = config.external.firstOrNull { isInstalled(it.packageName) }
+        val emulator = config.external.firstOrNull { isInstalled(it) }
         if (emulator == null) {
             val names = config.external.map { it.name }.distinct().joinToString(" or ")
             showMessage("${config.title}\n\nThis game needs $names installed to play.", "Quit") { finishAndRemoveTask() }
@@ -320,6 +320,7 @@ class GameActivity : ComponentActivity() {
                 intent.clipData = ClipData.newRawUri(file.name, uri) // carries the read grant with the extra
             } else {
                 intent.data = uri
+                intent.clipData = ClipData.newRawUri(file.name, uri)
             }
         }
         try {
@@ -344,8 +345,9 @@ class GameActivity : ComponentActivity() {
         return DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", docId)
     }
 
-    private fun isInstalled(pkg: String) = try {
-        packageManager.getPackageInfo(pkg, 0)
+    private fun isInstalled(emulator: GameConfig.ExternalEmulator) = try {
+        // Match the activity as well as the package: Eden Optimized shares Genshin Impact's id.
+        packageManager.getActivityInfo(ComponentName(emulator.packageName, emulator.activity), 0)
         true
     } catch (_: PackageManager.NameNotFoundException) {
         false

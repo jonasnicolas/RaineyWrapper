@@ -25,6 +25,11 @@ Xbox game APKs contain no emulator. They open the game in **hakuX** (com.rfandan
 be installed separately. hakuX is closed-source, so it can't be bundled; its license doesn't apply to
 the generated APKs.
 
+PlayStation 3 game APKs open the game in **aPS3e**, which must be installed separately.
+
+Nintendo Switch game APKs open the game in **Eden** (https://eden-emu.dev/), which must be installed
+separately. Eden is GPL-3.0 and isn't bundled into the generated APKs.
+
 ## The RaineyWrapper converter app (`converter/`)
 
 The converter carries the player APK (everything above, with all cores) and adds:

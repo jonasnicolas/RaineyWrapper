@@ -1,6 +1,8 @@
 package com.raineywrapper.converter
 
+import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -236,14 +238,32 @@ class ConvertActivity : GamepadActivity() {
         val link = source.canLink && (source.system.disc || external)
         (if (link) linkRadio else embedRadio).isChecked = true
 
-        installedEmulators = source.system.external.filter { isInstalled(it.packageName) }.distinctBy { it.packageName }
+        installedEmulators = source.system.external.filter { isInstalled(it) }.distinctBy { it.packageName }
         emulatorLabel.visibility = if (external) View.VISIBLE else View.GONE
         emulatorSpinner.visibility = if (external && installedEmulators.isNotEmpty()) View.VISIBLE else View.GONE
-        emulatorSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, installedEmulators.map { it.name })
+        emulatorSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, emulatorSpinnerLabels())
         refreshInfo()
     }
 
-    private fun isInstalled(pkg: String) = runCatching { packageManager.getPackageInfo(pkg, 0) }.isSuccess
+    /**
+     * True when this emulator activity is present. Checking the activity, not just the package,
+     * matters for Eden Optimized: it uses Genshin Impact's package name, so a real Genshin install
+     * must not count as Eden.
+     */
+    private fun isInstalled(emulator: ExternalEmulator) = try {
+        packageManager.getActivityInfo(ComponentName(emulator.packageName, emulator.activity), 0)
+        true
+    } catch (_: PackageManager.NameNotFoundException) {
+        false
+    }
+
+    /** Same display name for every Eden package; add the package id when more than one is installed. */
+    private fun emulatorSpinnerLabels(): List<String> {
+        val counts = installedEmulators.groupingBy { it.name }.eachCount()
+        return installedEmulators.map { e ->
+            if ((counts[e.name] ?: 0) > 1) "${e.name} (${e.packageName})" else e.name
+        }
+    }
 
     /** The chosen emulator first, then the rest as fallbacks if it's uninstalled later. */
     private fun emulatorOrder(): List<ExternalEmulator> {

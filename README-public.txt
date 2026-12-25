@@ -32,6 +32,8 @@ Needs an emulator app installed (the game's icon opens it straight into the game
   - Xbox: opens in hakuX                 (.xiso.iso .iso)
   - PlayStation 3: opens in aPS3e        (.iso)
       Install the PS3 firmware in aPS3e first.
+  - Nintendo Switch: opens in Eden       (.nsp .xci .nsz .xcz .nca .nro)
+      Install prod.keys and firmware in Eden first.
 <<systems-list:end>>
 
 ROMs inside .zip files work for cartridge systems.
@@ -78,7 +80,7 @@ PLAYING
 - Converting a game that's already installed updates it and keeps its saves.
 
 Folder names help tell systems apart: put games in folders named psx, psp, ps2,
-ps3, dreamcast, n64, snes, megadrive, gamegear and so on. You can also change the system
+ps3, switch, dreamcast, n64, snes, megadrive, gamegear and so on. You can also change the system
 on the convert screen.
 
 
@@ -100,6 +102,16 @@ you install separately. Install the PS3 firmware in aPS3e before playing. Only .
 images work so far; PS3 games stored as a folder (PS3_GAME) don't. PS3 discs are recognised
 automatically, or put them in a folder named ps3. PS3 emulation on Android is experimental,
 so many games won't run well yet.
+
+
+SWITCH
+------
+Switch games open in Eden (https://eden-emu.dev/downloads/), which you install separately.
+Most handhelds should use the Standard APK. In Eden, install prod.keys and firmware dumped
+from your own Switch before playing. Supported files: .nsp, .xci, and the compressed copies
+.nsz and .xcz, plus homebrew .nro and .nca. Put games in a folder named switch. Switch 2
+isn't supported. Switch emulation on Android needs a fast device; many games won't run well
+on weaker handhelds.
 
 
 LICENSE
