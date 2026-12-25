@@ -1,5 +1,5 @@
 {
-  "_comment": "Maps ROM file extensions to a system. 'core' is the libretro buildbot core name (cores/fetch_cores.sh <core>). When an extension belongs to several systems, the one whose 'folders' contains the ROM's folder name wins, else the first listed. 'external' systems have no bundled core: the game app launches an installed emulator app instead (on-device converter only). 'bios' lists optional BIOS file names (relative to the core's system folder) that the on-device converter bundles when it finds them in a bios folder. An external emulator with \"uri\": \"path\" gets the plain file path instead of a content:// URI (NetherSX2 checks the file exists by path). 'publicCore' replaces a non-commercially licensed core with a GPL-compatible one in the public (distributable) build of the converter: ./raineywrapper converter --public. A 'bios' entry may end in '*.bin' (any matching file is accepted, e.g. PS2 BIOS dumps have model-specific names); 'biosRequired' means the game can't start without one. Files named '*.xiso.iso' are treated as extension 'xiso' (Xbox), wherever they are. 'coreNames' gives each core's display name, and an external emulator's optional 'url' links to it; both are used by ./raineywrapper readme, which writes the supported-systems tables in README.md and README-public.txt. A system's optional 'note' is shown on the convert screen and in those tables. PS3 discs (volume name PS3VOLUME) are recognised from their header, like GameCube and Wii discs. Switch games open in Eden (or another listed Eden package) and need prod.keys and firmware installed in that emulator.",
+  "_comment": "Maps ROM file extensions to a system. 'core' is the libretro buildbot core name (cores/fetch_cores.sh <core>). When an extension belongs to several systems, the one whose 'folders' contains the ROM's folder name wins, else the first listed. 'external' systems have no bundled core: the game app launches an installed emulator app instead (on-device converter only). 'bios' lists optional BIOS file names (relative to the core's system folder) that the on-device converter bundles when it finds them in a bios folder. An external emulator with \"uri\": \"path\" gets the plain file path instead of a content:// URI (NetherSX2 checks the file exists by path). 'publicCore' replaces a non-commercially licensed core with a GPL-compatible one in the public (distributable) build of the converter: ./raineywrapper converter --public. A 'bios' entry may end in '*.bin' (any matching file is accepted, e.g. PS2 BIOS dumps have model-specific names); 'biosRequired' means the game can't start without one. Files named '*.xiso.iso' are treated as extension 'xiso' (Xbox), wherever they are. 'coreNames' gives each core's display name, and an external emulator's optional 'url' links to it; both are used by ./raineywrapper readme, which writes the supported-systems tables in README.md and README-public.txt. A system's optional 'note' is shown on the convert screen and in those tables. PS3 discs (volume name PS3VOLUME) are recognised from their header, like GameCube and Wii discs. Switch games open in Eden (or another listed Eden package) and need prod.keys and firmware installed in that emulator. Switch 2 games, and Switch 1 games when Asterwake is chosen, open in Asterwake: pass the file path in the 'game' extra, because Asterwake opens games by path.",
   "coreNames": {
     "mgba": "mGBA",
     "snes9x": "Snes9x",
@@ -284,7 +284,7 @@
         "nintendo switch"
       ],
       "disc": true,
-      "note": "install prod.keys and firmware in Eden first",
+      "note": "install prod.keys in Eden or Asterwake first",
       "external": [
         {
           "name": "Eden",
@@ -327,6 +327,45 @@
           "package": "com.miHoYo.Yuanshen.nightly",
           "activity": "org.yuzu.yuzu_emu.activities.EmulationActivity",
           "action": "android.intent.action.VIEW"
+        },
+        {
+          "name": "Asterwake",
+          "url": "https://github.com/Link-248/asterwake/releases",
+          "package": "dev.asterwake.android",
+          "activity": "dev.asterwake.android.Launch",
+          "action": "android.intent.action.VIEW",
+          "extra": "game",
+          "uri": "path"
+        }
+      ]
+    },
+    "switch2": {
+      "name": "Nintendo Switch 2",
+      "extensions": [
+        "nup",
+        "nsp",
+        "xci",
+        "nsz",
+        "xcz"
+      ],
+      "folders": [
+        "switch2",
+        "switch 2",
+        "nsw2",
+        "nintendoswitch2",
+        "nintendo switch 2"
+      ],
+      "disc": true,
+      "note": "Prepare the game in Asterwake first",
+      "external": [
+        {
+          "name": "Asterwake",
+          "url": "https://github.com/Link-248/asterwake/releases",
+          "package": "dev.asterwake.android",
+          "activity": "dev.asterwake.android.Launch",
+          "action": "android.intent.action.VIEW",
+          "extra": "game",
+          "uri": "path"
         }
       ]
     }

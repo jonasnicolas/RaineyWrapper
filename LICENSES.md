@@ -28,7 +28,12 @@ the generated APKs.
 PlayStation 3 game APKs open the game in **aPS3e**, which must be installed separately.
 
 Nintendo Switch game APKs open the game in **Eden** (https://eden-emu.dev/), which must be installed
-separately. Eden is GPL-3.0 and isn't bundled into the generated APKs.
+separately. Eden is GPL-3.0 and isn't bundled into the generated APKs. Asterwake
+(https://github.com/Link-248/asterwake) can also play some Switch games; it is GPL-3.0 and isn't
+bundled either.
+
+Nintendo Switch 2 game APKs open the game in **Asterwake**, which must be installed separately.
+RaineyWrapper only launches Asterwake; it does not include Asterwake's code.
 
 ## The RaineyWrapper converter app (`converter/`)
 

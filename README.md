@@ -32,7 +32,8 @@ app, or on a computer with the command-line builder.
 | Wii | Dolphin | `.wbfs .iso .rvz .wia .gcz .ciso` |
 | Xbox | opens in [hakuX](https://heldgames.com/guides/hakux-xbox-android-handhelds), installed separately | `.xiso.iso .iso` |
 | PlayStation 3 (install the PS3 firmware in aPS3e first) | opens in [aPS3e](https://play.google.com/store/apps/details?id=aenu.aps3e), installed separately | `.iso` |
-| Nintendo Switch (install prod.keys and firmware in Eden first) | opens in [Eden](https://eden-emu.dev/downloads/), installed separately | `.nsp .xci .nsz .xcz .nca .nro` |
+| Nintendo Switch (install prod.keys in Eden or Asterwake first) | opens in [Eden](https://eden-emu.dev/downloads/) or [Asterwake](https://github.com/Link-248/asterwake/releases), installed separately | `.nsp .xci .nsz .xcz .nca .nro` |
+| Nintendo Switch 2 (Prepare the game in Asterwake first) | opens in [Asterwake](https://github.com/Link-248/asterwake/releases), installed separately | `.nup .nsp .xci .nsz .xcz` |
 <!-- systems-table:end -->
 
 Cartridge games can also be inside `.zip` files.
@@ -75,15 +76,20 @@ and 120 Hz.
 
 ### Tips
 
-- Put games in folders named after their system (`psx`, `ps2`, `dreamcast`, `gamecube`, `switch`, …) so
-  shared formats like `.chd` and `.iso` are detected correctly. (GameCube, Wii and PS3 discs are
-  recognised automatically.) You can also pick the system by hand.
+- Put games in folders named after their system (`psx`, `ps2`, `dreamcast`, `gamecube`, `switch`,
+  `switch2`, …) so shared formats like `.chd`, `.iso` and `.nsp` are detected correctly. (GameCube,
+  Wii and PS3 discs are recognised automatically.) You can also pick the system by hand.
 - PS3 games open in [aPS3e](https://play.google.com/store/apps/details?id=aenu.aps3e) (Android 10+,
   arm64, Vulkan), which you install separately. Install the PS3 firmware in aPS3e before playing.
   Only `.iso` disc images are supported so far; PS3 games stored as a folder (`PS3_GAME`) aren't.
 - Switch games open in [Eden](https://eden-emu.dev/downloads/), which you install separately
   (Standard APK for most handhelds). In Eden, install your own `prod.keys` and firmware before
-  playing. Switch 2 isn't supported.
+  playing. [Asterwake](https://github.com/Link-248/asterwake/releases) can also play some Switch
+  games after you Prepare them there.
+- Switch 2 games open in [Asterwake](https://github.com/Link-248/asterwake/releases), which you
+  install separately. Put your own `prod.keys` in Asterwake (and `title.keys` if it asks), add the
+  game, tap **Prepare**, then convert it in RaineyWrapper. `.nup` files are always Switch 2; other
+  Switch dumps need a folder named `switch2`.
 - PS2 needs a BIOS dumped from your own console: put the 4 MB `.bin` in a `bios` folder (for
   example `ps2/bios`) and RaineyWrapper bundles the one matching the game's region.
 - A Dreamcast BIOS in `bios/dc/` is used automatically when present (optional).

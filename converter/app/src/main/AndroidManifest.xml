@@ -20,6 +20,7 @@
         <package android:name="com.miHoYo.Yuanshen.nightly" />
         <package android:name="com.rfandango.haku_x" />
         <package android:name="aenu.aps3e" />
+        <package android:name="dev.asterwake.android" />
     </queries>
 
     <application

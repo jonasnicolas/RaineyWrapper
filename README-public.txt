@@ -14,26 +14,28 @@ SUPPORTED SYSTEMS
 -----------------
 <<systems-list:start>>
 Built in (nothing else to install):
-  - Game Boy Advance                     (.gba)
-  - Game Boy / Game Boy Color            (.gb .gbc .sgb)
-  - PlayStation                          (.cue .chd .pbp)
-  - Super Nintendo                       (.sfc .smc .swc .fig)
-  - Sega Genesis / Mega Drive            (.md .gen .smd .bin)
-  - Sega Master System                   (.sms)
-  - Sega Game Gear                       (.gg)
-  - Nintendo 64                          (.n64 .z64 .v64)
-  - Sega Dreamcast                       (.chd .cdi .gdi .cue)
-  - PlayStation 2 (needs your own BIOS)  (.iso .chd .cso .cue)
-  - PlayStation Portable                 (.iso .cso .pbp .chd)
-  - GameCube                             (.iso .rvz .gcm .gcz .ciso)
-  - Wii                                  (.wbfs .iso .rvz .wia .gcz .ciso)
+  - Game Boy Advance                             (.gba)
+  - Game Boy / Game Boy Color                    (.gb .gbc .sgb)
+  - PlayStation                                  (.cue .chd .pbp)
+  - Super Nintendo                               (.sfc .smc .swc .fig)
+  - Sega Genesis / Mega Drive                    (.md .gen .smd .bin)
+  - Sega Master System                           (.sms)
+  - Sega Game Gear                               (.gg)
+  - Nintendo 64                                  (.n64 .z64 .v64)
+  - Sega Dreamcast                               (.chd .cdi .gdi .cue)
+  - PlayStation 2 (needs your own BIOS)          (.iso .chd .cso .cue)
+  - PlayStation Portable                         (.iso .cso .pbp .chd)
+  - GameCube                                     (.iso .rvz .gcm .gcz .ciso)
+  - Wii                                          (.wbfs .iso .rvz .wia .gcz .ciso)
 
 Needs an emulator app installed (the game's icon opens it straight into the game):
-  - Xbox: opens in hakuX                 (.xiso.iso .iso)
-  - PlayStation 3: opens in aPS3e        (.iso)
+  - Xbox: opens in hakuX                         (.xiso.iso .iso)
+  - PlayStation 3: opens in aPS3e                (.iso)
       Install the PS3 firmware in aPS3e first.
-  - Nintendo Switch: opens in Eden       (.nsp .xci .nsz .xcz .nca .nro)
-      Install prod.keys and firmware in Eden first.
+  - Nintendo Switch: opens in Eden or Asterwake  (.nsp .xci .nsz .xcz .nca .nro)
+      Install prod.keys in Eden or Asterwake first.
+  - Nintendo Switch 2: opens in Asterwake        (.nup .nsp .xci .nsz .xcz)
+      Prepare the game in Asterwake first.
 <<systems-list:end>>
 
 ROMs inside .zip files work for cartridge systems.
@@ -80,7 +82,7 @@ PLAYING
 - Converting a game that's already installed updates it and keeps its saves.
 
 Folder names help tell systems apart: put games in folders named psx, psp, ps2,
-ps3, switch, dreamcast, n64, snes, megadrive, gamegear and so on. You can also change the system
+ps3, switch, switch2, dreamcast, n64, snes, megadrive, gamegear and so on. You can also change the system
 on the convert screen.
 
 
@@ -109,9 +111,26 @@ SWITCH
 Switch games open in Eden (https://eden-emu.dev/downloads/), which you install separately.
 Most handhelds should use the Standard APK. In Eden, install prod.keys and firmware dumped
 from your own Switch before playing. Supported files: .nsp, .xci, and the compressed copies
-.nsz and .xcz, plus homebrew .nro and .nca. Put games in a folder named switch. Switch 2
-isn't supported. Switch emulation on Android needs a fast device; many games won't run well
+.nsz and .xcz, plus homebrew .nro and .nca. Put games in a folder named switch. Asterwake
+(https://github.com/Link-248/asterwake) can also play some Switch games after you Prepare
+them there. Switch emulation on Android needs a fast device; many games won't run well
 on weaker handhelds.
+
+
+SWITCH 2
+--------
+Switch 2 games open in Asterwake (https://github.com/Link-248/asterwake/releases), which you
+install separately. Asterwake is GPL-3.0, the same license as RaineyWrapper. It is not a
+classic emulator: each game is prepared once into a pack, then plays like an app.
+
+1. Install the Asterwake APK.
+2. Open Asterwake and add your own prod.keys (and title.keys if it asks).
+3. Tap Add game, pick the dump, then tap Prepare. Keep the handheld charging until it finishes.
+4. In RaineyWrapper, convert that same game file. The new icon opens Asterwake into the game
+   if the pack is ready. If Asterwake still needs something, it opens its Home screen instead.
+
+.nup files are always treated as Switch 2. For .nsp, .xci, .nsz or .xcz dumps, put the file
+in a folder named switch2. Asterwake is tuned for Snapdragon handhelds.
 
 
 LICENSE

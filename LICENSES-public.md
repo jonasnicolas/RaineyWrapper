@@ -46,7 +46,9 @@ AGPL-licensed component above, at no more than the cost of physically performing
   It isn't part of this release.
 - **PlayStation 3** games are played in aPS3e, a separate emulator app you install yourself.
 - **Nintendo Switch** games are played in Eden, a separate emulator app you install yourself.
-  Eden also needs your own prod.keys and firmware.
+  Eden also needs your own prod.keys and firmware. Asterwake can also play some Switch games.
+- **Nintendo Switch 2** games are played in Asterwake, a separate app you install yourself.
+  Asterwake also needs your own prod.keys, and each game must be Prepared in Asterwake first.
 
 ## Sharing the game apps you create
 
