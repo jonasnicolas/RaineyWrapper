@@ -32,6 +32,8 @@ data class GameSystem(
     val note: String? = null,
     /** Guided setup shown when no compatible emulator app is installed. */
     val setupSteps: List<String> = emptyList(),
+    /** Shown in the game app when the emulator can't be launched straight into the file. `{path}` is the game path. */
+    val launchHint: String? = null,
 ) {
     val coreLibrary get() = core?.let { "lib${it}_libretro_android.so" }
     val isExternal get() = external.isNotEmpty()
@@ -53,6 +55,8 @@ data class ExternalEmulator(
     /** If set, this entry is only used for these ROM extensions. */
     val extensions: List<String> = emptyList(),
     val url: String? = null,
+    /** Vita3K starts an installed title by ID, not by file path. */
+    val titleId: Boolean = false,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("name", name).put("package", packageName).put("activity", activity).put("action", action)
@@ -60,6 +64,7 @@ data class ExternalEmulator(
             if (extra != null) put("extra", extra)
             if (uri != null) put("uri", uri)
             if (openApp) put("openApp", true)
+            if (titleId) put("titleId", true)
         }
 }
 
@@ -89,6 +94,7 @@ object Systems {
                             openApp = e.optBoolean("openApp", false),
                             extensions = e.optJSONArray("extensions")?.strings()?.map { it.lowercase() } ?: emptyList(),
                             url = e.optString("url").ifEmpty { null },
+                            titleId = e.optBoolean("titleId", false),
                         )
                     }
                 } ?: emptyList(),
@@ -96,6 +102,7 @@ object Systems {
                 biosRequired = s.optBoolean("biosRequired", false),
                 note = s.optString("note").ifEmpty { null },
                 setupSteps = s.optJSONArray("setupSteps")?.strings() ?: emptyList(),
+                launchHint = s.optString("launchHint").ifEmpty { null },
             )
         }.toList().also { cache = it }
     }
@@ -120,6 +127,20 @@ object Systems {
     }
 
     fun supportedExtensions(context: Context) = all(context).flatMap { it.extensions }.toSet() + ARCHIVE_EXTENSIONS
+
+    /**
+     * Arcade / DOS / Vita dumps stay packed: the core or emulator needs the zip itself.
+     * Folder names decide, so a zipped SNES ROM is still unpacked the way it is today.
+     */
+    fun packedArchiveSystem(context: Context, file: File): GameSystem? {
+        val ext = file.ext
+        if (ext == "dosz") return all(context).firstOrNull { it.id == "dos" }
+        if (ext !in ARCHIVE_EXTENSIONS) return null
+        val folders = generateSequence(file.parentFile) { it.parentFile }.take(2).map { it.name.lowercase() }.toList()
+        return all(context).firstOrNull { sys ->
+            sys.id in PACKED_ARCHIVE_SYSTEMS && ext in sys.extensions && folders.any { it in sys.folders }
+        }
+    }
 
     /** PS3 disc images are ISO 9660 with the volume name "PS3VOLUME" (primary volume descriptor, sector 16). */
     private fun isPs3Disc(file: File): Boolean = try {
@@ -202,7 +223,7 @@ sealed class GameSource(val file: File, val system: GameSystem) {
         fun resolve(context: Context, file: File, systemOverride: GameSystem? = null): GameSource {
             if (!file.canRead()) throw UserError("Can't read ${file.name}.")
             val ext = file.ext
-            if (ext in ARCHIVE_EXTENSIONS) {
+            if (ext in ARCHIVE_EXTENSIONS && Systems.packedArchiveSystem(context, file) == null && systemOverride?.id !in PACKED_ARCHIVE_SYSTEMS) {
                 throw UserError("${file.name} needs to be unpacked first.")
             }
 
@@ -237,8 +258,13 @@ sealed class GameSource(val file: File, val system: GameSystem) {
 
 /** Folders that commonly hold BIOS files, relative to each storage root. */
 private val BIOS_FOLDERS = listOf(
-    "bios", "BIOS", "Bios", "RetroArch/system", "retroarch/system", "Roms/bios", "ROMs/bios", "ps2/bios", "bios/ps2", "bios/pcsx2/bios",
+    "bios", "BIOS", "Bios", "RetroArch/system", "retroarch/system", "Roms/bios", "ROMs/bios",
+    "ps2/bios", "bios/ps2", "bios/pcsx2/bios", "bios/fbneo", "bios/mame", "bios/neogeo", "bios/dc",
+    "fbneo", "mame", "neogeo",
 )
+
+/** Systems whose zip/7z dumps are the game, not a container to unpack. */
+val PACKED_ARCHIVE_SYSTEMS = setOf("arcade", "dos", "vita")
 
 /** PS2 BIOS dumps are 4 MB; anything else matching "*.bin" in a bios folder isn't one. */
 private const val PS2_BIOS_SIZE = 4L * 1024 * 1024
@@ -290,16 +316,19 @@ fun gameAssets(source: GameSource, title: String, embed: Boolean, emulators: Lis
         .put("system", source.system.id)
         .put("core", source.system.coreLibrary ?: "")
     if (emulators.isNotEmpty()) json.put("external", JSONArray(emulators.map { it.toJson() }))
-    if (emulators.any { it.openApp }) {
-        json.put(
-            "launchHint",
+    val hint = source.system.launchHint?.replace("{path}", source.file.absolutePath)
+        ?: if (emulators.any { it.openApp } && source.system.id == "windows") {
             "This PC game opens in Winlator.\n\n" +
                 "Winlator cannot be launched straight into a .exe from another app, so start the game inside Winlator.\n\n" +
                 "Game file:\n${source.file.absolutePath}\n\n" +
                 "Keep that folder where it is. If you use Winlator Cmod, you can instead create a shortcut, " +
-                "Export for Frontend, and convert the .desktop file for one-tap launch.",
-        )
-    }
+                "Export for Frontend, and convert the .desktop file for one-tap launch."
+        } else if (emulators.any { it.openApp }) {
+            "${source.system.name} opens in ${emulators.first { it.openApp }.name}.\n\n" +
+                "That app cannot be launched straight into this file, so start the game from there.\n\n" +
+                "Game file:\n${source.file.absolutePath}"
+        } else null
+    if (hint != null) json.put("launchHint", hint)
     val assets = mutableListOf<ApkPatcher.Asset>()
 
     if (!embed) {
@@ -307,7 +336,8 @@ fun gameAssets(source: GameSource, title: String, embed: Boolean, emulators: Lis
     } else {
         when (source) {
             is GameSource.Single -> {
-                val name = "rom." + source.file.ext
+                // Arcade cores pick the game from the zip's file name (mslug.zip), so keep it.
+                val name = if (source.system.id == "arcade") source.file.name else "rom." + source.file.ext
                 assets += ApkPatcher.Asset(name, source.file.length(), source.file.ext !in PRECOMPRESSED) { source.file.inputStream() }
                 json.put("rom", name)
             }

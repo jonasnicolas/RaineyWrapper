@@ -147,6 +147,29 @@ TRACK_EXTENSIONS = {"bin", "img", "wav", "iso"}
 
 
 ARCHIVE_EXTENSIONS = {"zip", "rar", "7z"}
+PACKED_ARCHIVE_SYSTEMS = {"arcade", "dos", "vita"}
+
+
+def packed_archive_system(path: Path, systems: dict) -> dict | None:
+    """Arcade / DOS / Vita dumps stay packed when a folder name identifies the system."""
+    ext = path.suffix.lower().lstrip(".")
+    if ext == "dosz":
+        for cand in systems.get("dosz", []):
+            if cand["system"] == "dos":
+                return cand
+        return None
+    if ext not in ARCHIVE_EXTENSIONS:
+        return None
+    folders = [path.parent.name.lower(), path.parent.parent.name.lower()]
+    candidates = [c for c in systems.get(ext, []) if c["system"] in PACKED_ARCHIVE_SYSTEMS]
+    if SYSTEM_OVERRIDE:
+        forced = next((c for c in candidates if c["system"] == SYSTEM_OVERRIDE), None)
+        if forced is not None:
+            return forced
+    for cand in candidates:
+        if any(f in cand["folders"] for f in folders):
+            return cand
+    return None
 
 
 def _safe_extract_path(dest: Path, name: str) -> Path:
@@ -207,14 +230,21 @@ def extract_archive(path: Path, dest: Path) -> None:
 def resolve_rom(path: Path, systems: dict, workdir: Path) -> tuple[RomSet, dict]:
     """Works out the game's files (extracting a .zip/.rar/.7z if needed) and its system."""
     ext = path.suffix.lower().lstrip(".")
-    if ext in ARCHIVE_EXTENSIONS:
+    packed = packed_archive_system(path, systems)
+    if ext in ARCHIVE_EXTENSIONS and packed is None:
         out = workdir / "unpacked"
         extract_archive(path, out)
         files = [p for p in out.rglob("*") if p.is_file() and not p.name.startswith(".")]
         sheets = [p for p in files if p.suffix.lower() in (".cue", ".gdi")]
         playable = sheets or [p for p in files if p.suffix.lower().lstrip(".") in systems]
+        # A multi-file set of .bin chips is an arcade dump, not a Genesis ROM.
+        if not sheets and playable and all(p.suffix.lower() == ".bin" for p in playable) and len(files) > 1:
+            playable = []
         if not playable:
-            raise BuildError(f"{path.name}: no supported ROM inside the archive (supported: {', '.join(sorted(systems))})")
+            raise BuildError(
+                f"{path.name}: no supported ROM inside the archive (supported: {', '.join(sorted(systems))}). "
+                "If this is an arcade, DOS or Vita game, put the zip in a folder named arcade, dos or vita so it is kept as-is."
+            )
         playable.sort(key=lambda p: (p.suffix.lower() not in (".cue", ".gdi"), len(p.parts), -p.stat().st_size))
         return resolve_rom(playable[0], systems, workdir)
 
@@ -225,6 +255,16 @@ def resolve_rom(path: Path, systems: dict, workdir: Path) -> tuple[RomSet, dict]
         if ext in TRACK_EXTENSIONS and path.with_suffix(".cue").exists():
             hint = f"\n  This looks like a disc track; pass the .cue file instead: {path.with_suffix('.cue').name}"
         raise BuildError(f"{path.name}: unsupported file type '.{ext}' (supported: {', '.join(sorted(systems))}, zip, rar, 7z){hint}")
+
+    if packed is not None:
+        system = packed
+        if system["external"]:
+            raise BuildError(
+                f"{path.name}: {system['name']} games play in an emulator app on the device, so they're converted "
+                "with the RaineyWrapper app on the handheld, not here."
+            )
+        rom_name = path.name if system["system"] == "arcade" else "rom." + ext
+        return RomSet(main=rom_name, files={rom_name: path}, title_source=path), system
 
     system = pick_system(systems, ext, path)
     if ext == "cue":

@@ -30,6 +30,9 @@ class TouchOverlay(
     /** Analog stick position, -1..1 on each axis; [right] tells which stick. */
     private val onAnalog: (right: Boolean, x: Float, y: Float) -> Unit,
     private val onMenu: () -> Unit,
+    /** Nintendo DS: taps that miss the controls go to the emulated touch screen. */
+    private val passThroughTouches: Boolean = false,
+    private val onPassThrough: ((MotionEvent) -> Unit)? = null,
 ) : View(context) {
 
     data class Face(val label: String, val keyCode: Int, /** position on a unit circle, (0,0) = centre */ val x: Float, val y: Float)
@@ -58,8 +61,17 @@ class TouchOverlay(
         private const val MENU = -1
 
         fun layoutFor(system: String, wiiController: WiiController = WiiController.NUNCHUK): Layout = when (system) {
-            "gba" -> Layout(listOf(Face("B", B, -0.45f, 0.25f), Face("A", A, 0.45f, -0.25f)), listOf("L" to L, "R" to R))
+            "gba", "nds" -> Layout(listOf(Face("B", B, -0.45f, 0.25f), Face("A", A, 0.45f, -0.25f)), listOf("L" to L, "R" to R))
+            "nes", "pce" -> Layout(listOf(Face("B", B, -0.45f, 0.25f), Face("A", A, 0.45f, -0.25f)), emptyList(), startLabel = if (system == "pce") "RUN" else "START")
             "gb", "sms", "gg" -> Layout(listOf(Face(if (system == "gb") "B" else "1", B, -0.45f, 0.25f), Face(if (system == "gb") "A" else "2", A, 0.45f, -0.25f)), emptyList())
+            "saturn" -> Layout(
+                listOf(Face("X", X, 0f, -0.55f), Face("Y", A, 0.55f, 0f), Face("B", B, 0f, 0.55f), Face("A", Y, -0.55f, 0f), Face("C", R, 0.95f, 0.35f), Face("Z", L, -0.95f, -0.15f)),
+                listOf("L" to L2, "R" to R2),
+            )
+            "arcade" -> Layout(
+                listOf(Face("A", B, -0.55f, 0.25f), Face("B", A, 0f, 0.45f), Face("C", Y, -0.2f, -0.4f), Face("D", X, 0.5f, -0.15f)),
+                listOf("L" to L, "R" to R),
+            )
             // Genesis Plus GX: RetroPad Y/B/A = Genesis A/B/C, Select = Mode.
             "genesis" -> Layout(listOf(Face("A", Y, -0.6f, 0.2f), Face("B", B, 0f, 0f), Face("C", A, 0.6f, -0.2f)), emptyList(), selectLabel = "MODE")
             // Mupen64Plus-Next: RetroPad B/Y = N64 A/B, L2 = Z. C-buttons are on the right stick.
@@ -123,6 +135,7 @@ class TouchOverlay(
 
     private class Control(val label: String, val keyCode: Int, val rect: RectF, val round: Boolean)
 
+    private var passingThrough = false
     private val controls = mutableListOf<Control>()
     private var dpadCx = 0f
     private var dpadCy = 0f
@@ -277,6 +290,20 @@ class TouchOverlay(
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (passThroughTouches && event.actionMasked == MotionEvent.ACTION_DOWN) {
+            val keys = keysAt(event.x, event.y)
+            val onStick = sticks.any { it.contains(event.x, event.y) }
+            if (keys.isEmpty() && !onStick) {
+                passingThrough = true
+                onPassThrough?.invoke(event)
+                return true
+            }
+        }
+        if (passingThrough) {
+            onPassThrough?.invoke(event)
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) passingThrough = false
+            return true
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
                 val i = event.actionIndex

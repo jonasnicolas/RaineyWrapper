@@ -41,6 +41,8 @@ data class GameConfig(
         val passPath: Boolean,
         /** Open the emulator app itself; used when the emulator can't be launched into a specific game file. */
         val openApp: Boolean,
+        /** Start an already-installed Vita3K title by ID parsed from the file name. */
+        val titleId: Boolean,
     )
 
     companion object {
@@ -68,6 +70,7 @@ data class GameConfig(
                             e.optString("action", "android.intent.action.VIEW"), e.optString("extra").ifEmpty { null },
                             e.optString("uri") == "path",
                             e.optBoolean("openApp", false),
+                            e.optBoolean("titleId", false),
                         )
                     }
                 } ?: emptyList(),
@@ -100,6 +103,13 @@ data class GameConfig(
         }
         target.mkdirs()
         for (child in children) copyAssetTree(context, "$assetPath/$child", File(target, child))
+    }
+
+    /** Arcade cores look for neogeo.zip beside the ROM set as well as in the system folder. */
+    fun placeArcadeBiosNextToRom(systemDir: File, romFile: File) {
+        val bios = File(systemDir, "neogeo.zip")
+        val dest = File(romFile.parentFile ?: return, "neogeo.zip")
+        if (bios.isFile && !dest.exists()) runCatching { bios.copyTo(dest, overwrite = false) }
     }
 
     /** Copies bundled BIOS files into the core's system directory (once; also for linked games). */

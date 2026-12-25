@@ -27,6 +27,18 @@ Built in (nothing else to install):
   - PlayStation Portable                                                  (.iso .cso .pbp .chd)
   - GameCube                                                              (.iso .rvz .gcm .gcz .ciso)
   - Wii                                                                   (.wbfs .iso .rvz .wia .gcz .ciso)
+  - NES / Famicom                                                         (.nes .fds .unf .unif)
+      Famicom Disk System games need disksys.rom in a bios folder.
+  - Nintendo DS                                                           (.nds .dsi .ids)
+      Both screens sit side by side; BIOS dumps are optional.
+  - Arcade / Neo Geo                                                      (.zip .7z)
+      Keep the zip as-is in an arcade, fbneo, neogeo or mame folder; Neo Geo games need neogeo.zip.
+  - PC Engine / TurboGrafx-16                                             (.pce .sgx .cue .chd .ccd .iso)
+      CD games need syscard3.pce in a bios folder.
+  - Sega Saturn                                                           (.cue .chd .iso .ccd .mds)
+      A Saturn BIOS named saturn_bios.bin is recommended.
+  - DOS                                                                   (.zip .dosz .exe .com .bat .iso .cue .chd .img .ima)
+      Put DOS games in a dos folder; zips are opened as-is.
 
 Needs an emulator app installed (the game's icon opens it straight into the game):
   - Xbox: opens in hakuX                                                  (.xiso.iso .iso)
@@ -38,10 +50,17 @@ Needs an emulator app installed (the game's icon opens it straight into the game
       Prepare the game in Asterwake first.
   - PC (Windows): opens in Winlator Cmod or Winlator Ludashi or Winlator  (.exe .desktop)
       A .exe opens Winlator; convert a Cmod .desktop shortcut for one-tap launch.
+  - Nintendo 3DS: opens in Azahar                                         (.3ds .cci .cxi .cia .3dsx .app)
+      Azahar needs a one-time user folder; some games need your 3DS keys or firmware.
+  - PlayStation Vita: opens in Vita3K                                     (.vpk .zip)
+      Install the game in Vita3K first; Vita3K cannot open a .vpk from another app.
+  - Wii U: opens in Cemu                                                  (.wua .wud .wux .wuhb .rpx .iso)
+      Cemu needs your Wii U keys for most disc dumps.
 <<systems-list:end>>
 
 Games inside .zip, .rar or .7z archives work too, including disc images.
 RaineyWrapper unpacks the archive, then continues with the game inside.
+Arcade, DOS and Vita zips stay packed when they sit in a matching folder.
 
 
 INSTALLING
@@ -88,8 +107,20 @@ PLAYING
 - Converting a game that's already installed updates it and keeps its saves.
 
 Folder names help tell systems apart: put games in folders named psx, psp, ps2,
-ps3, switch, switch2, dreamcast, n64, snes, megadrive, gamegear and so on. You can also change the system
+ps3, switch, switch2, dreamcast, n64, snes, megadrive, gamegear, nes, nds, arcade,
+pce, saturn, dos, 3ds, vita, wiiu and so on. You can also change the system
 on the convert screen.
+
+Arcade zips such as mslug.zip stay packed when they sit in an arcade, fbneo,
+neogeo or mame folder. DOS zips stay packed in a dos folder. Other archives are
+still unpacked. Neo Geo games need neogeo.zip in a bios folder. PC Engine CD
+games need syscard3.pce. Saturn play is better with saturn_bios.bin.
+
+Nintendo DS games show both screens side by side. Tap the game screen for the stylus.
+
+3DS games open in Azahar, Vita games in Vita3K, and Wii U games in Cemu for
+Android. Install those apps separately. Vita3K cannot open a game file from
+another app: install the game in Vita3K first.
 
 
 PS2

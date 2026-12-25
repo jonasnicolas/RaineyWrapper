@@ -1,7 +1,8 @@
 #!/bin/sh
 # Downloads arm64-v8a libretro cores from the libretro buildbot into the player template.
 # Usage: cores/fetch_cores.sh [core ...]   (default: mgba)
-# All cores the template ships: mgba pcsx_rearmed snes9x genesis_plus_gx mupen64plus_next_gles3 ppsspp
+# All cores the template ships: mgba pcsx_rearmed snes9x genesis_plus_gx mupen64plus_next_gles3 ppsspp dolphin flycast pcsx2 fceumm melondsds fbneo mednafen_pce_fast yabause dosbox_pure
+# Public arcade replacement: mame2016 (FBNeo is non-commercial)
 set -eu
 BUILDBOT="https://buildbot.libretro.com/nightly/android/latest/arm64-v8a"
 # CORE_DEST overrides where cores go (the public build keeps its replacement cores in cores/public/).

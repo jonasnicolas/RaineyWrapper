@@ -1,5 +1,5 @@
 {
-  "_comment": "Maps ROM file extensions to a system. 'core' is the libretro buildbot core name (cores/fetch_cores.sh <core>). When an extension belongs to several systems, the one whose 'folders' contains the ROM's folder name wins, else the first listed. 'external' systems have no bundled core: the game app launches an installed emulator app instead (on-device converter only). 'bios' lists optional BIOS file names (relative to the core's system folder) that the on-device converter bundles when it finds them in a bios folder. An external emulator with \"uri\": \"path\" gets the plain file path instead of a content:// URI (NetherSX2 checks the file exists by path). 'publicCore' replaces a non-commercially licensed core with a GPL-compatible one in the public (distributable) build of the converter: ./raineywrapper converter --public. A 'bios' entry may end in '*.bin' (any matching file is accepted, e.g. PS2 BIOS dumps have model-specific names); 'biosRequired' means the game can't start without one. Files named '*.xiso.iso' are treated as extension 'xiso' (Xbox), wherever they are. 'coreNames' gives each core's display name, and an external emulator's optional 'url' links to it; both are used by ./raineywrapper readme, which writes the supported-systems tables in README.md and README-public.txt. A system's optional 'note' is shown on the convert screen and in those tables. PS3 discs (volume name PS3VOLUME) are recognised from their header, like GameCube and Wii discs. Switch games open in Eden (or another listed Eden package) and need prod.keys and firmware installed in that emulator. Switch 2 games, and Switch 1 games when Asterwake is chosen, open in Asterwake: pass the file path in the 'game' extra, because Asterwake opens games by path. A system's optional 'setupSteps' are shown when no compatible emulator is installed. An external emulator may set 'openApp': true to launch the emulator itself instead of handing over the game file, and optional 'extensions' so one system can launch .desktop shortcuts into the game while .exe files only open Winlator. PC games open in Winlator or a maintained fork; official Winlator cannot be launched straight into an EXE.",
+  "_comment": "Maps ROM file extensions to a system. 'core' is the libretro buildbot core name (cores/fetch_cores.sh <core>). When an extension belongs to several systems, the one whose 'folders' contains the ROM's folder name wins, else the first listed. 'external' systems have no bundled core: the game app launches an installed emulator app instead (on-device converter only). 'bios' lists optional BIOS file names (relative to the core's system folder) that the on-device converter bundles when it finds them in a bios folder. An external emulator with \"uri\": \"path\" gets the plain file path instead of a content:// URI (NetherSX2 checks the file exists by path). 'publicCore' replaces a non-commercially licensed core with a GPL-compatible one in the public (distributable) build of the converter: ./raineywrapper converter --public. A 'bios' entry may end in '*.bin' (any matching file is accepted, e.g. PS2 BIOS dumps have model-specific names); 'biosRequired' means the game can't start without one. Files named '*.xiso.iso' are treated as extension 'xiso' (Xbox), wherever they are. 'coreNames' gives each core's display name, and an external emulator's optional 'url' links to it; both are used by ./raineywrapper readme, which writes the supported-systems tables in README.md and README-public.txt. A system's optional 'note' is shown on the convert screen and in those tables. PS3 discs (volume name PS3VOLUME) are recognised from their header, like GameCube and Wii discs. Switch games open in Eden (or another listed Eden package) and need prod.keys and firmware installed in that emulator. Switch 2 games, and Switch 1 games when Asterwake is chosen, open in Asterwake: pass the file path in the 'game' extra, because Asterwake opens games by path. A system's optional 'setupSteps' are shown when no compatible emulator is installed. An external emulator may set 'openApp': true to launch the emulator itself instead of handing over the game file, and optional 'extensions' so one system can launch .desktop shortcuts into the game while .exe files only open Winlator. PC games open in Winlator or a maintained fork; official Winlator cannot be launched straight into an EXE. Arcade and DOS zip sets, and Vita .zip dumps, are kept packed when they sit in a matching folder (arcade/fbneo/neogeo/mame, dos/dosbox, vita/psvita); other zips are still unpacked. FBNeo is non-commercial, so the public converter uses MAME 2016 instead. Vita3K cannot open a game file from another app: launch by Title ID if the file name has one and the game is already installed in Vita3K, otherwise open Vita3K with instructions.",
   "coreNames": {
     "mgba": "mGBA",
     "snes9x": "Snes9x",
@@ -12,7 +12,14 @@
     "ppsspp": "PPSSPP",
     "flycast": "Flycast",
     "dolphin": "Dolphin",
-    "pcsx2": "PCSX2 (parallel-ps2, Vulkan)"
+    "pcsx2": "PCSX2 (parallel-ps2, Vulkan)",
+    "fceumm": "FCEUmm",
+    "melondsds": "melonDS DS",
+    "fbneo": "FinalBurn Neo",
+    "mame2016": "MAME 2016",
+    "mednafen_pce_fast": "Beetle PCE Fast",
+    "yabause": "Yabause",
+    "dosbox_pure": "DOSBox Pure"
   },
   "systems": {
     "gba": {
@@ -221,6 +228,150 @@
         "wiingc"
       ],
       "disc": true
+    },
+    "nes": {
+      "name": "NES / Famicom",
+      "core": "fceumm",
+      "extensions": [
+        "nes",
+        "fds",
+        "unf",
+        "unif"
+      ],
+      "folders": [
+        "nes",
+        "famicom",
+        "fc",
+        "fds",
+        "nintendo"
+      ],
+      "bios": [
+        "disksys.rom"
+      ],
+      "note": "Famicom Disk System games need disksys.rom in a bios folder"
+    },
+    "nds": {
+      "name": "Nintendo DS",
+      "core": "melondsds",
+      "extensions": [
+        "nds",
+        "dsi",
+        "ids"
+      ],
+      "folders": [
+        "nds",
+        "ds",
+        "nintendods",
+        "nintendo ds",
+        "dsi"
+      ],
+      "bios": [
+        "bios7.bin",
+        "bios9.bin",
+        "firmware.bin"
+      ],
+      "note": "both screens sit side by side; BIOS dumps are optional"
+    },
+    "arcade": {
+      "name": "Arcade / Neo Geo",
+      "core": "fbneo",
+      "publicCore": "mame2016",
+      "extensions": [
+        "zip",
+        "7z"
+      ],
+      "folders": [
+        "arcade",
+        "fbneo",
+        "fba",
+        "neogeo",
+        "neo geo",
+        "mame",
+        "cps1",
+        "cps2",
+        "cps3"
+      ],
+      "bios": [
+        "neogeo.zip"
+      ],
+      "note": "keep the zip as-is in an arcade, fbneo, neogeo or mame folder; Neo Geo games need neogeo.zip"
+    },
+    "pce": {
+      "name": "PC Engine / TurboGrafx-16",
+      "core": "mednafen_pce_fast",
+      "extensions": [
+        "pce",
+        "sgx",
+        "cue",
+        "chd",
+        "ccd",
+        "iso"
+      ],
+      "folders": [
+        "pce",
+        "tg16",
+        "pcengine",
+        "pc engine",
+        "turbografx",
+        "turbografx16",
+        "tg-16",
+        "pcecd",
+        "tgcd"
+      ],
+      "bios": [
+        "syscard3.pce",
+        "syscard2.pce",
+        "syscard1.pce",
+        "gexpress.pce"
+      ],
+      "disc": true,
+      "note": "CD games need syscard3.pce in a bios folder"
+    },
+    "saturn": {
+      "name": "Sega Saturn",
+      "core": "yabause",
+      "extensions": [
+        "cue",
+        "chd",
+        "iso",
+        "ccd",
+        "mds"
+      ],
+      "folders": [
+        "saturn",
+        "segasaturn",
+        "sega saturn",
+        "stv"
+      ],
+      "bios": [
+        "saturn_bios.bin"
+      ],
+      "disc": true,
+      "note": "a Saturn BIOS named saturn_bios.bin is recommended"
+    },
+    "dos": {
+      "name": "DOS",
+      "core": "dosbox_pure",
+      "extensions": [
+        "zip",
+        "dosz",
+        "exe",
+        "com",
+        "bat",
+        "iso",
+        "cue",
+        "chd",
+        "img",
+        "ima"
+      ],
+      "folders": [
+        "dos",
+        "dosbox",
+        "msdos",
+        "pc dos",
+        "pcdos"
+      ],
+      "note": "put DOS games in a dos folder; zips are opened as-is"
     },
     "xbox": {
       "name": "Xbox",
@@ -469,6 +620,121 @@
           "action": "android.intent.action.MAIN",
           "openApp": true
         }
+      ]
+    },
+    "n3ds": {
+      "name": "Nintendo 3DS",
+      "extensions": [
+        "3ds",
+        "cci",
+        "cxi",
+        "cia",
+        "3dsx",
+        "app"
+      ],
+      "folders": [
+        "3ds",
+        "n3ds",
+        "nintendo3ds",
+        "nintendo 3ds"
+      ],
+      "note": "Azahar needs a one-time user folder; some games need your 3DS keys or firmware",
+      "external": [
+        {
+          "name": "Azahar",
+          "url": "https://github.com/azahar-emu/azahar/releases",
+          "package": "org.azahar_emu.azahar",
+          "activity": "org.citra.citra_emu.activities.EmulationActivity",
+          "action": "android.intent.action.VIEW"
+        },
+        {
+          "name": "Azahar",
+          "url": "https://play.google.com/store/apps/details?id=io.github.lime3ds.android",
+          "package": "io.github.lime3ds.android",
+          "activity": "org.citra.citra_emu.activities.EmulationActivity",
+          "action": "android.intent.action.VIEW"
+        }
+      ],
+      "setupSteps": [
+        "Tap a button below to download Azahar (the vanilla APK is fine on handhelds), then install it.",
+        "Open Azahar once, pick a user folder, and allow file access.",
+        "If a game asks for keys or firmware, install the files dumped from your own 3DS.",
+        "Come back to RaineyWrapper. It checks again automatically."
+      ]
+    },
+    "vita": {
+      "name": "PlayStation Vita",
+      "extensions": [
+        "vpk",
+        "zip"
+      ],
+      "folders": [
+        "vita",
+        "psvita",
+        "ps vita",
+        "psv"
+      ],
+      "disc": true,
+      "note": "install the game in Vita3K first; Vita3K cannot open a .vpk from another app",
+      "launchHint": "This Vita game opens in Vita3K.\n\nVita3K cannot start a .vpk or .zip from another app. Install the game in Vita3K first (Install .zip / .vpk), then open this icon again.\n\nIf the file name contains the Title ID (for example PCSE00546), RaineyWrapper will try to start that installed game.\n\nGame file:\n{path}",
+      "external": [
+        {
+          "name": "Vita3K",
+          "url": "https://github.com/Vita3K/Vita3K/releases/tag/continuous",
+          "package": "org.vita3k.emulator",
+          "activity": "org.vita3k.emulator.Emulator",
+          "action": "android.intent.action.MAIN",
+          "extra": "title_id",
+          "titleId": true
+        },
+        {
+          "name": "Vita3K",
+          "url": "https://github.com/Vita3K/Vita3K/releases/tag/continuous",
+          "package": "org.vita3k.emulator",
+          "activity": "org.vita3k.emulator.MainActivity",
+          "action": "android.intent.action.MAIN",
+          "openApp": true
+        }
+      ],
+      "setupSteps": [
+        "Tap the button below to download Vita3K (android-latest.apk), then install it.",
+        "Open Vita3K, finish its first-run setup, and install the PS Vita firmware it asks for.",
+        "In Vita3K, install this game (Install .zip / .vpk). Vita3K cannot open the file from RaineyWrapper.",
+        "Come back to RaineyWrapper. It checks again automatically."
+      ]
+    },
+    "wiiu": {
+      "name": "Wii U",
+      "extensions": [
+        "wua",
+        "wud",
+        "wux",
+        "wuhb",
+        "rpx",
+        "iso"
+      ],
+      "folders": [
+        "wiiu",
+        "wii u",
+        "wii-u",
+        "cemu"
+      ],
+      "disc": true,
+      "note": "Cemu needs your Wii U keys for most disc dumps",
+      "external": [
+        {
+          "name": "Cemu",
+          "url": "https://github.com/SapphireRhodonite/Cemu/releases",
+          "package": "info.cemu.cemu",
+          "activity": "info.cemu.cemu.emulation.EmulationActivity",
+          "action": "android.intent.action.VIEW"
+        }
+      ],
+      "setupSteps": [
+        "Tap the button below to download Cemu for Android (Cemu DS is a good pick on handhelds), then install the APK.",
+        "Open Cemu once and allow file access.",
+        "Add your Wii U keys if Cemu asks (keys.txt dumped from your own console) \u2014 most disc dumps need them.",
+        "Come back to RaineyWrapper. It checks again automatically."
       ]
     }
   }

@@ -138,6 +138,7 @@ class GameActivity : ComponentActivity() {
             }
             loading?.let { container.removeView(it) }
             clearMessage()
+            if (config.system == "arcade") config.placeArcadeBiosNextToRom(saves.systemDir, rom)
             val sram = withContext(Dispatchers.IO) { saves.readSram() }
             startEmulator(rom, sram)
         }
@@ -180,6 +181,17 @@ class GameActivity : ComponentActivity() {
                 view.sendMotionEvent(source, x, y, 0)
             },
             onMenu = { openMenu() },
+            passThroughTouches = config.system == "nds",
+            onPassThrough = { event ->
+                val overlayLoc = IntArray(2)
+                val viewLoc = IntArray(2)
+                overlay?.getLocationOnScreen(overlayLoc)
+                view.getLocationOnScreen(viewLoc)
+                val mapped = MotionEvent.obtain(event)
+                mapped.offsetLocation((overlayLoc[0] - viewLoc[0]).toFloat(), (overlayLoc[1] - viewLoc[1]).toFloat())
+                view.dispatchTouchEvent(mapped)
+                mapped.recycle()
+            },
         ).also {
             it.visibility = if (touchControlsEnabled()) View.VISIBLE else View.GONE
             container.addView(it, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
@@ -245,6 +257,12 @@ class GameActivity : ComponentActivity() {
             // back to the centre), so you can aim, let go and press A with the same thumb.
             Variable("dolphin_ir_mode", "0"),
         )
+        "nds" -> arrayOf(
+            // Landscape handheld: both screens side by side, so the touch screen stays reachable.
+            Variable("melonds_screen_layout1", "left-right"),
+            Variable("melonds_touch_mode", "touch"),
+            Variable("melonds_show_cursor", "disabled"),
+        )
         "ps2" -> arrayOf(
             // Vulkan: far lower per-draw CPU cost than GL ES on mobile GPUs (GL ES was driver-bound).
             Variable("pcsx2_renderer", "Vulkan"),
@@ -297,14 +315,32 @@ class GameActivity : ComponentActivity() {
             }
             return
         }
-        val emulator = config.external.firstOrNull { isInstalled(it) }
-        if (emulator == null) {
+        val installed = config.external.filter { isInstalled(it) }
+        if (installed.isEmpty()) {
             val names = config.external.map { it.name }.distinct().joinToString(" or ")
             showMessage("${config.title}\n\nThis game needs $names installed to play.", "Quit") { finishAndRemoveTask() }
             return
         }
-        if (emulator.openApp) {
-            val hint = config.launchHint ?: "${config.title}\n\nOpen ${emulator.name} and start this game from there."
+        val titleId = vitaTitleId(file.name)
+        val emulator = installed.firstOrNull { !it.titleId || titleId != null } ?: installed.first()
+        if (emulator.titleId && titleId != null) {
+            val intent = Intent(emulator.action)
+                .setComponent(ComponentName(emulator.packageName, emulator.activity))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                .putExtra(emulator.extra ?: "title_id", titleId)
+                .putExtra("game_title", config.title)
+            try {
+                startActivity(intent)
+                finishAndRemoveTask()
+            } catch (e: Exception) {
+                Log.e(TAG, "Couldn't start ${emulator.name}", e)
+                showMessage("Couldn't open ${emulator.name}: ${e.message}", "Quit") { finishAndRemoveTask() }
+            }
+            return
+        }
+        if (emulator.openApp || emulator.titleId) {
+            val hint = (config.launchHint ?: "${config.title}\n\nOpen ${emulator.name} and start this game from there.")
+                .replace("{path}", file.absolutePath)
             showMessage(hint, "Open ${emulator.name}") {
                 val launch = packageManager.getLaunchIntentForPackage(emulator.packageName)
                     ?: Intent(emulator.action).setComponent(ComponentName(emulator.packageName, emulator.activity))
@@ -359,6 +395,10 @@ class GameActivity : ComponentActivity() {
         }
         return DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", docId)
     }
+
+    /** Vita Title IDs look like PCSE00546: four letters and five digits. */
+    private fun vitaTitleId(name: String) =
+        Regex("""\b([A-Za-z]{4}\d{5})\b""").find(name)?.groupValues?.get(1)?.uppercase()
 
     private fun isInstalled(emulator: GameConfig.ExternalEmulator) = try {
         // Match the activity as well as the package: Eden Optimized shares Genshin Impact's id.

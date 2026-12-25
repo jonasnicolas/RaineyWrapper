@@ -99,7 +99,10 @@ object Archives {
                     "Install the game first, then pick its .exe (the one you use to play).",
             )
         }
-        throw UserError("${archiveName} doesn't contain a supported game.")
+        throw UserError(
+            "${archiveName} doesn't contain a supported game.\n\n" +
+                "Arcade, DOS and Vita zips should stay packed: put them in a folder named arcade, dos or vita.",
+        )
     }
 
     fun cleanup(dir: File?) {
