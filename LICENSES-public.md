@@ -24,6 +24,12 @@ source code is in `RaineyWrapper-source.zip` alongside this file.
 | PCSX2 libretro core (parallel-ps2) | PlayStation 2 | GPL-3.0 | https://github.com/libretro/parallel-ps2 |
 | Mupen64Plus-Next libretro core (GLES3) | Nintendo 64 | GPL-2.0 | https://github.com/libretro/mupen64plus-libretro-nx |
 | PPSSPP libretro core + system files | PSP | GPL-2.0-or-later | https://github.com/hrydgard/ppsspp |
+| FCEUmm libretro core | NES / Famicom | GPL-2.0-or-later | https://github.com/libretro/libretro-fceumm |
+| melonDS DS libretro core | Nintendo DS | GPL-3.0-or-later | https://github.com/JesseTG/melonds-ds |
+| MAME 2016 libretro core | Arcade / Neo Geo | GPL-2.0-or-later | https://github.com/libretro/mame2016-libretro |
+| Beetle PCE Fast libretro core | PC Engine / TurboGrafx-16 | GPL-2.0-or-later | https://github.com/libretro/beetle-pce-fast-libretro |
+| Yabause libretro core | Sega Saturn | GPL-2.0-or-later | https://github.com/libretro/yabause |
+| DOSBox Pure libretro core | DOS | GPL-2.0 | https://github.com/schellingb/dosbox-pure |
 | ARSCLib 1.4.0 | editing app manifests | Apache-2.0 | https://github.com/REAndroid/ARSCLib |
 | apksig 9.5.0 | signing apps | Apache-2.0 | https://android.googlesource.com/platform/tools/apksig |
 | Bouncy Castle 1.86 | signing keys | MIT | https://www.bouncycastle.org |
@@ -52,6 +58,14 @@ AGPL-licensed component above, at no more than the cost of physically performing
   Eden also needs your own prod.keys and firmware. Asterwake can also play some Switch games.
 - **Nintendo Switch 2** games are played in Asterwake, a separate app you install yourself.
   Asterwake also needs your own prod.keys, and each game must be Prepared in Asterwake first.
+- **Nintendo 3DS** games are played in Azahar, a separate emulator app you install yourself.
+- **PlayStation Vita** games are played in Vita3K, a separate emulator app you install yourself.
+  Vita3K cannot open a game file from another app; install the game in Vita3K first.
+- **Wii U** games are played in Cemu for Android, a separate emulator app you install yourself.
+- **Arcade / Neo Geo:** FinalBurn Neo is non-commercial, so the public build uses MAME 2016 instead.
+  Neo Geo games need `neogeo.zip`.
+- **PC Engine CD** games need `syscard3.pce`. **Saturn** play is better with `saturn_bios.bin`.
+  **Famicom Disk System** games need `disksys.rom`. None of these BIOS files are included.
 - **PC (Windows)** games are played in Winlator or a Winlator fork, a separate app you install yourself.
 
 ## Sharing the game apps you create

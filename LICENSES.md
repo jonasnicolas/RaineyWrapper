@@ -16,6 +16,13 @@ Each APK contains LibretroDroid plus only the one core its game needs.
 | Dolphin libretro core + Dolphin system files (GameCube and Wii games) | buildbot nightly | GPL-2.0-or-later | https://github.com/libretro/dolphin |
 | PCSX2 libretro core, parallel-ps2 (PS2 games) | buildbot nightly | GPL-3.0 | https://github.com/libretro/parallel-ps2 |
 | Mupen64Plus-Next libretro core, GLES3 build (N64 games) | buildbot nightly | GPL-2.0 | https://github.com/libretro/mupen64plus-libretro-nx |
+| FCEUmm libretro core (NES / Famicom) | buildbot nightly | GPL-2.0-or-later | https://github.com/libretro/libretro-fceumm |
+| melonDS DS libretro core (Nintendo DS) | buildbot nightly | GPL-3.0-or-later | https://github.com/JesseTG/melonds-ds |
+| FinalBurn Neo libretro core (Arcade / Neo Geo, personal builds) | buildbot nightly | **Non-commercial** | https://github.com/libretro/FBNeo |
+| MAME 2016 libretro core (Arcade / Neo Geo, public builds) | buildbot nightly | GPL-2.0-or-later | https://github.com/libretro/mame2016-libretro |
+| Beetle PCE Fast libretro core (PC Engine / TurboGrafx-16) | buildbot nightly | GPL-2.0-or-later | https://github.com/libretro/beetle-pce-fast-libretro |
+| Yabause libretro core (Sega Saturn) | buildbot nightly | GPL-2.0-or-later | https://github.com/libretro/yabause |
+| DOSBox Pure libretro core (DOS) | buildbot nightly | GPL-2.0 | https://github.com/schellingb/dosbox-pure |
 | AndroidX (activity, core, lifecycle) | see `player-template/app/build.gradle.kts` | Apache-2.0 | https://developer.android.com/jetpack/androidx |
 | Kotlin standard library / coroutines | (transitive) | Apache-2.0 | https://github.com/JetBrains/kotlin |
 
@@ -37,6 +44,11 @@ RaineyWrapper only launches Asterwake; it does not include Asterwake's code.
 
 PC (Windows) game APKs open **Winlator** or a maintained Winlator fork, which must be installed
 separately. Winlator is LGPL-2.1 and is not bundled.
+
+Nintendo 3DS game APKs open **Azahar**. PlayStation Vita game APKs open **Vita3K**. Wii U game APKs
+open **Cemu** for Android. Those emulators are installed separately and are not bundled.
+
+FinalBurn Neo is non-commercial, so the public converter uses MAME 2016 for arcade games instead.
 
 ## The RaineyWrapper converter app (`converter/`)
 
@@ -67,7 +79,7 @@ Check these again when they're added, because licenses vary a lot between cores.
 
 | System | Core | License | Note |
 |---|---|---|---|
-| NES | FCEUmm | GPL-2.0 | |
+| NES | FCEUmm | GPL-2.0-or-later | now included |
 
 ## What this means for generated APKs
 

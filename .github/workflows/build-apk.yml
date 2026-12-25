@@ -71,7 +71,7 @@ jobs:
           "$sm" "$platform" "$build_tools" "platform-tools" "ndk;29.0.14206865" "cmake;3.22.1" > /dev/null
 
       - name: Download emulator cores
-        run: cores/fetch_cores.sh mgba pcsx_rearmed snes9x genesis_plus_gx mupen64plus_next_gles3 ppsspp dolphin flycast pcsx2
+        run: cores/fetch_cores.sh mgba pcsx_rearmed snes9x genesis_plus_gx mupen64plus_next_gles3 ppsspp dolphin flycast pcsx2 fceumm melondsds fbneo mednafen_pce_fast yabause dosbox_pure
 
       - name: Signing key
         env:

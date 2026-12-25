@@ -92,7 +92,7 @@ class ConvertActivity : GamepadActivity() {
             }
         })
 
-        if (Archives.isArchive(pickedFile)) {
+        if (Archives.isArchive(pickedFile) && Systems.packedArchiveSystem(this, pickedFile) == null) {
             unpackThenContinue()
         } else {
             continueAfterReady()
@@ -427,11 +427,12 @@ class ConvertActivity : GamepadActivity() {
                 lines += "⚠ Install $names first; this game app opens the game in it."
             } else {
                 val emulator = installedEmulators.getOrNull(emulatorSpinner.selectedItemPosition) ?: installedEmulators.first()
-                lines += if (emulator.openApp) {
-                    "Opens ${emulator.name}. Official Winlator cannot jump straight into a .exe, so start the game from Winlator. " +
-                        "Game file: ${romFile.absolutePath}"
-                } else {
-                    "Opens in ${emulator.name}. The game app asks once for file access, then hands the file over."
+                lines += when {
+                    emulator.openApp || source.system.id == "vita" ->
+                        "Opens ${emulator.name}. ${source.system.note?.replaceFirstChar { it.uppercase() } ?: "Start the game from that app."} " +
+                            "Game file: ${romFile.absolutePath}"
+                    else ->
+                        "Opens in ${emulator.name}. The game app asks once for file access, then hands the file over."
                 }
             }
             if (unpackedDir != null && (source.system.disc || source.system.isExternal)) {

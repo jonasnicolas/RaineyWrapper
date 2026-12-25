@@ -22,6 +22,10 @@
         <package android:name="com.winlator" />
         <package android:name="com.winlator.cmod" />
         <package android:name="com.ludashi.benchmark" />
+        <package android:name="org.azahar_emu.azahar" />
+        <package android:name="io.github.lime3ds.android" />
+        <package android:name="org.vita3k.emulator" />
+        <package android:name="info.cemu.cemu" />
     </queries>
 
     <uses-feature android:glEsVersion="0x00030000" android:required="false" />
