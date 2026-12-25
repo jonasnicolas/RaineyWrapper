@@ -30,9 +30,14 @@ data class GameSystem(
     val biosRequired: Boolean,
     /** Shown on the convert screen, e.g. "install the PS3 firmware in aPS3e first". */
     val note: String? = null,
+    /** Guided setup shown when no compatible emulator app is installed. */
+    val setupSteps: List<String> = emptyList(),
 ) {
     val coreLibrary get() = core?.let { "lib${it}_libretro_android.so" }
     val isExternal get() = external.isNotEmpty()
+
+    /** Emulators that can launch this particular file (PC .exe vs .desktop, for example). */
+    fun emulatorsFor(file: File) = external.filter { it.extensions.isEmpty() || file.ext in it.extensions }
 }
 
 data class ExternalEmulator(
@@ -43,12 +48,18 @@ data class ExternalEmulator(
     val extra: String?,
     /** "path" to hand over the plain file path instead of a content:// URI. */
     val uri: String?,
+    /** Launch the emulator itself instead of handing over the game file. */
+    val openApp: Boolean = false,
+    /** If set, this entry is only used for these ROM extensions. */
+    val extensions: List<String> = emptyList(),
+    val url: String? = null,
 ) {
     fun toJson(): JSONObject = JSONObject()
         .put("name", name).put("package", packageName).put("activity", activity).put("action", action)
         .apply {
             if (extra != null) put("extra", extra)
             if (uri != null) put("uri", uri)
+            if (openApp) put("openApp", true)
         }
 }
 
@@ -75,12 +86,16 @@ object Systems {
                             e.getString("name"), e.getString("package"), e.getString("activity"),
                             e.optString("action", "android.intent.action.VIEW"), e.optString("extra").ifEmpty { null },
                             e.optString("uri").ifEmpty { null },
+                            openApp = e.optBoolean("openApp", false),
+                            extensions = e.optJSONArray("extensions")?.strings()?.map { it.lowercase() } ?: emptyList(),
+                            url = e.optString("url").ifEmpty { null },
                         )
                     }
                 } ?: emptyList(),
                 bios = s.optJSONArray("bios")?.strings() ?: emptyList(),
                 biosRequired = s.optBoolean("biosRequired", false),
                 note = s.optString("note").ifEmpty { null },
+                setupSteps = s.optJSONArray("setupSteps")?.strings() ?: emptyList(),
             )
         }.toList().also { cache = it }
     }
@@ -104,7 +119,7 @@ object Systems {
         return candidates.firstOrNull { sys -> folders.any { it in sys.folders } } ?: candidates.first()
     }
 
-    fun supportedExtensions(context: Context) = all(context).flatMap { it.extensions }.toSet() + "zip"
+    fun supportedExtensions(context: Context) = all(context).flatMap { it.extensions }.toSet() + ARCHIVE_EXTENSIONS
 
     /** PS3 disc images are ISO 9660 with the volume name "PS3VOLUME" (primary volume descriptor, sector 16). */
     private fun isPs3Disc(file: File): Boolean = try {
@@ -187,7 +202,9 @@ sealed class GameSource(val file: File, val system: GameSystem) {
         fun resolve(context: Context, file: File, systemOverride: GameSystem? = null): GameSource {
             if (!file.canRead()) throw UserError("Can't read ${file.name}.")
             val ext = file.ext
-            if (ext == "zip") return resolveZip(context, file, systemOverride)
+            if (ext in ARCHIVE_EXTENSIONS) {
+                throw UserError("${file.name} needs to be unpacked first.")
+            }
 
             val cue = File(file.parentFile, file.nameWithoutExtension + ".cue")
             if (ext in TRACK_EXTENSIONS && cue.exists()) {
@@ -198,21 +215,6 @@ sealed class GameSource(val file: File, val system: GameSystem) {
             if (ext == "cue") return Sheet(file, system, parseSheet(file, CUE_FILES))
             if (ext == "gdi") return Sheet(file, system, parseSheet(file, GDI_FILES))
             return Single(file, system)
-        }
-
-        private fun resolveZip(context: Context, file: File, systemOverride: GameSystem?): GameSource {
-            ZipFile(file).use { zip ->
-                val entries = zip.entries().asSequence().filter { !it.isDirectory }.toList()
-                if (entries.any { File(it.name).ext == "cue" }) {
-                    throw UserError("${file.name} contains a disc image (.cue).\n\nUnzip it first, then pick the .cue file.")
-                }
-                for (entry in entries) {
-                    val system = systemOverride ?: Systems.forFile(context, File(entry.name).ext, file) ?: continue
-                    if (system.isExternal) continue
-                    return Zipped(file, system, entry.name, entry.size)
-                }
-            }
-            throw UserError("${file.name} doesn't contain a supported ROM.")
         }
 
         /** `FILE "Track 01.bin" BINARY` */
@@ -288,6 +290,16 @@ fun gameAssets(source: GameSource, title: String, embed: Boolean, emulators: Lis
         .put("system", source.system.id)
         .put("core", source.system.coreLibrary ?: "")
     if (emulators.isNotEmpty()) json.put("external", JSONArray(emulators.map { it.toJson() }))
+    if (emulators.any { it.openApp }) {
+        json.put(
+            "launchHint",
+            "This PC game opens in Winlator.\n\n" +
+                "Winlator cannot be launched straight into a .exe from another app, so start the game inside Winlator.\n\n" +
+                "Game file:\n${source.file.absolutePath}\n\n" +
+                "Keep that folder where it is. If you use Winlator Cmod, you can instead create a shortcut, " +
+                "Export for Frontend, and convert the .desktop file for one-tap launch.",
+        )
+    }
     val assets = mutableListOf<ApkPatcher.Asset>()
 
     if (!embed) {

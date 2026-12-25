@@ -34,9 +34,10 @@ app, or on a computer with the command-line builder.
 | PlayStation 3 (install the PS3 firmware in aPS3e first) | opens in [aPS3e](https://play.google.com/store/apps/details?id=aenu.aps3e), installed separately | `.iso` |
 | Nintendo Switch (install prod.keys in Eden or Asterwake first) | opens in [Eden](https://eden-emu.dev/downloads/) or [Asterwake](https://github.com/Link-248/asterwake/releases), installed separately | `.nsp .xci .nsz .xcz .nca .nro` |
 | Nintendo Switch 2 (Prepare the game in Asterwake first) | opens in [Asterwake](https://github.com/Link-248/asterwake/releases), installed separately | `.nup .nsp .xci .nsz .xcz` |
+| PC (Windows) (a .exe opens Winlator; convert a Cmod .desktop shortcut for one-tap launch) | opens in [Winlator Cmod](https://github.com/coffincolors/winlator/releases) or [Winlator Ludashi](https://github.com/StevenMXZ/Winlator-Ludashi/releases) or [Winlator](https://github.com/brunodev85/winlator/releases), installed separately | `.exe .desktop` |
 <!-- systems-table:end -->
 
-Cartridge games can also be inside `.zip` files.
+Games can also be inside `.zip`, `.rar` or `.7z` archives, including disc images that used to need unpacking by hand. RaineyWrapper unpacks them, then continues with the game inside.
 
 The emulators listed are the ones in the released APK. Builds made with `./raineywrapper converter`
 without `--public` use Snes9x for Super Nintendo and Genesis Plus GX for Genesis, Master System
@@ -51,12 +52,16 @@ released APK.
 
 ## Converting a game
 
-1. Browse to a game (d-pad + A, or touch).
-2. Check the title and icon. A cover image with the same name as the game, next to it or in an
+1. Browse to a game (d-pad + A, or touch). Archives (`.zip`, `.rar`, `.7z`) are fine: RaineyWrapper
+   unpacks them first and shows progress.
+2. If the game needs a separate emulator (Switch, Switch 2, PS3, Xbox, PC) and that app isn't
+   installed yet, RaineyWrapper shows a short setup screen with a download button. Install the
+   emulator, finish its first-run steps, then come back; it checks again automatically.
+3. Check the title and icon. A cover image with the same name as the game, next to it or in an
    `images`, `covers` or `boxart` folder, is used automatically.
-3. Choose **Put the game inside the app** (works on its own) or **Play from where the file is
+4. Choose **Put the game inside the app** (works on its own) or **Play from where the file is
    now** (small app; keep the file in place). Disc-based systems default to the second.
-4. Tap **Convert and install**.
+5. Tap **Convert and install**.
 
 If Google Play Protect says "App scan recommended", tap **More details → Install without
 scanning**. ("Scan app" uploads the whole game file to Google.)
@@ -93,6 +98,11 @@ and 120 Hz.
 - PS2 needs a BIOS dumped from your own console: put the 4 MB `.bin` in a `bios` folder (for
   example `ps2/bios`) and RaineyWrapper bundles the one matching the game's region.
 - A Dreamcast BIOS in `bios/dc/` is used automatically when present (optional).
+- PC games open in Winlator, which you install separately. Pick the game's `.exe` (open the game
+  folder first if needed). Official Winlator cannot be started straight into a `.exe` from another
+  app, so the new icon opens Winlator and shows the path of the game to run. For one-tap launch,
+  use Winlator Cmod: create a shortcut, **Export for Frontend**, then convert that `.desktop` file.
+- Password-protected archives aren't unpacked. Extract those yourself first.
 
 ## Building from source
 

@@ -19,6 +19,9 @@
         <package android:name="com.rfandango.haku_x" />
         <package android:name="aenu.aps3e" />
         <package android:name="dev.asterwake.android" />
+        <package android:name="com.winlator" />
+        <package android:name="com.winlator.cmod" />
+        <package android:name="com.ludashi.benchmark" />
     </queries>
 
     <uses-feature android:glEsVersion="0x00030000" android:required="false" />

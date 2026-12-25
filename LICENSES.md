@@ -35,6 +35,9 @@ bundled either.
 Nintendo Switch 2 game APKs open the game in **Asterwake**, which must be installed separately.
 RaineyWrapper only launches Asterwake; it does not include Asterwake's code.
 
+PC (Windows) game APKs open **Winlator** or a maintained Winlator fork, which must be installed
+separately. Winlator is LGPL-2.1 and is not bundled.
+
 ## The RaineyWrapper converter app (`converter/`)
 
 The converter carries the player APK (everything above, with all cores) and adds:
@@ -44,6 +47,9 @@ The converter carries the player APK (everything above, with all cores) and adds
 | ARSCLib (binary manifest editing) | 1.4.0 | Apache-2.0 | https://github.com/REAndroid/ARSCLib |
 | apksig (APK signing) | 9.5.0 | Apache-2.0 | https://android.googlesource.com/platform/tools/apksig |
 | Bouncy Castle (bcprov, bcpkix) | 1.86 | MIT | https://www.bouncycastle.org |
+| Apache Commons Compress | 1.28.0 | Apache-2.0 | https://commons.apache.org/proper/commons-compress/ |
+| XZ for Java | 1.10 | 0BSD | https://tukaani.org/xz/java.html |
+| libarchive-android | 1.1.6 | Apache-2.0 wrapper, BSD-2-Clause libarchive | https://github.com/zhanghai/libarchive-android |
 
 Because it contains the GPL player plus non-commercial cores, the converter APK is personal-use only too.
 
