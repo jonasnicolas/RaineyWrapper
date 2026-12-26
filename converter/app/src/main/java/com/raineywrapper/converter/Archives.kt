@@ -16,10 +16,6 @@ import java.util.zip.ZipFile
 /** Archive types the converter can unpack, same idea as a .zip today. */
 val ARCHIVE_EXTENSIONS = setOf("zip", "rar", "7z")
 
-private val INSTALLER_EXE = Regex(
-    """(?i)^(setup|install|unins\d*|vcredist.*|dxsetup|unitycrashhandler.*|crashreport.*|dotnetfx.*|vc_redist.*)(\.exe)?$""",
-)
-
 /**
  * Unpacks .zip / .rar / .7z into shared storage so disc games, multi-file sets and PC folders
  * can be converted the same way as loose files. Temporary leftovers are cleaned up by the caller.
@@ -84,20 +80,15 @@ object Archives {
         }
 
         val supported = Systems.supportedExtensions(context) - ARCHIVE_EXTENSIONS - "desktop"
-        val roms = files.filter { it.ext in supported && it.ext !in TRACK_EXTENSIONS_FOR_ARCHIVES }
+        // .exe is a supported PC/DOS type, so installers must be dropped here or Setup.exe is treated as the game.
+        val roms = files.filter { it.ext in supported && it.ext !in TRACK_EXTENSIONS_FOR_ARCHIVES && !isWindowsInstaller(it) }
         if (roms.isNotEmpty()) return pickBest(roms, archiveName, root)
 
         val desktops = files.filter { it.ext == "desktop" }
         if (desktops.isNotEmpty()) return pickBest(desktops, archiveName, root)
 
-        val exes = files.filter { it.ext == "exe" && !INSTALLER_EXE.matches(it.name) }
-        if (exes.isNotEmpty()) return pickBest(exes, archiveName, root)
-        val anyExe = files.filter { it.ext == "exe" }
-        if (anyExe.isNotEmpty()) {
-            throw UserError(
-                "${archiveName} looks like a PC installer, not a game.\n\n" +
-                    "Install the game first, then pick its .exe (the one you use to play).",
-            )
+        if (files.any { isWindowsInstaller(it) }) {
+            throw UserError("$archiveName: $INSTALLER_MESSAGE")
         }
         throw UserError(
             "${archiveName} doesn't contain a supported game.\n\n" +

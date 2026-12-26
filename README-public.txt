@@ -45,9 +45,9 @@ Needs an emulator app installed (the game's icon opens it straight into the game
   - PlayStation 3: opens in aPS3e                                         (.iso)
       Install the PS3 firmware in aPS3e first.
   - Nintendo Switch: opens in Eden or Asterwake                           (.nsp .xci .nsz .xcz .nca .nro)
-      Install prod.keys in Eden or Asterwake first.
+      Install prod.keys in Eden first; Asterwake also needs the game prepared.
   - Nintendo Switch 2: opens in Asterwake                                 (.nup .nsp .xci .nsz .xcz)
-      Prepare the game in Asterwake first.
+      Add the game in Asterwake and tap Prepare first.
   - PC (Windows): opens in Winlator Cmod or Winlator Ludashi or Winlator  (.exe .desktop)
       A .exe opens Winlator; convert a Cmod .desktop shortcut for one-tap launch.
   - Nintendo 3DS: opens in Azahar                                         (.3ds .cci .cxi .cia .3dsx .app)
@@ -148,9 +148,11 @@ SWITCH
 Switch games open in Eden (https://eden-emu.dev/downloads/), which you install separately.
 Most handhelds should use the Standard APK. In Eden, install prod.keys and firmware dumped
 from your own Switch before playing. Supported files: .nsp, .xci, and the compressed copies
-.nsz and .xcz, plus homebrew .nro and .nca. Put games in a folder named switch. Asterwake
-(https://github.com/Link-248/asterwake) can also play some Switch games after you Prepare
-them there. Switch emulation on Android needs a fast device; many games won't run well
+.nsz and .xcz, plus homebrew .nro and .nca. Put games in a folder named switch. Eden is the
+default. Asterwake (https://github.com/Link-248/asterwake) is the default only for Switch
+games it supports; you can still choose it by hand. Add the game in Asterwake and tap
+Prepare first. The game icon then starts that prepared game by title ID.
+Switch emulation on Android needs a fast device; many games won't run well
 on weaker handhelds.
 
 
@@ -163,8 +165,12 @@ classic emulator: each game is prepared once into a pack, then plays like an app
 1. Install the Asterwake APK.
 2. Open Asterwake and add your own prod.keys (and title.keys if it asks).
 3. Tap Add game, pick the dump, then tap Prepare. Keep the handheld charging until it finishes.
-4. In RaineyWrapper, convert that same game file. The new icon opens Asterwake into the game
-   if the pack is ready. If Asterwake still needs something, it opens its Home screen instead.
+4. In RaineyWrapper, convert that same game file. The new icon starts the prepared game in
+   Asterwake by title ID. If the file has no title ID, the icon shows the Add game and Prepare
+   steps and a button to open Asterwake.
+
+A .exe is never treated as a console game. Setup.exe and other Windows installers are
+rejected. Install the PC game first, then pick the game's own .exe.
 
 .nup files are always treated as Switch 2. For .nsp, .xci, .nsz or .xcz dumps, put the file
 in a folder named switch2. Asterwake is tuned for Snapdragon handhelds.

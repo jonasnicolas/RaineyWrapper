@@ -181,8 +181,17 @@ class ConvertActivity : GamepadActivity() {
         buildForm()
     }
 
-    private fun installedFor(game: GameSource) =
-        game.system.emulatorsFor(game.file).filter { isInstalled(it) }.distinctBy { it.packageName }
+    private fun installedFor(game: GameSource): List<ExternalEmulator> {
+        val installed = game.system.emulatorsFor(game.file).filter { isInstalled(it) }.distinctBy { it.packageName }
+        if (game.system.id != "switch") return installed
+        // Switch 1 defaults to Eden, unless Asterwake has a profile for this title.
+        val titleId = SwitchTitleId.of(game.file)
+        val asterwakeFirst = titleId != null && titleId in game.system.asterwakeTitles
+        return installed.sortedBy { emulator ->
+            val asterwake = emulator.packageName == "dev.asterwake.android"
+            if (asterwakeFirst) if (asterwake) 0 else 1 else if (asterwake) 1 else 0
+        }
+    }
 
     private fun showSetup() {
         showingSetup = true
@@ -297,7 +306,17 @@ class ConvertActivity : GamepadActivity() {
                 override fun onItemSelected(p: AdapterView<*>?, v: View?, position: Int, id: Long) {
                     val chosen = systems[position]
                     if (chosen != source.system) {
-                        source = runCatching { GameSource.resolve(this@ConvertActivity, romFile, chosen) }.getOrElse { source }
+                        val resolved = runCatching { GameSource.resolve(this@ConvertActivity, romFile, chosen) }
+                        if (resolved.isFailure) {
+                            android.widget.Toast.makeText(
+                                this@ConvertActivity,
+                                resolved.exceptionOrNull()?.message ?: "That system doesn't match this file.",
+                                android.widget.Toast.LENGTH_LONG,
+                            ).show()
+                            systemSpinner.setSelection(systems.indexOf(source.system).coerceAtLeast(0))
+                            return
+                        }
+                        source = resolved.getOrThrow()
                         if (source.system.isExternal && installedFor(source).isEmpty()) {
                             showSetup()
                         } else {
@@ -431,6 +450,9 @@ class ConvertActivity : GamepadActivity() {
                     emulator.openApp || source.system.id == "vita" ->
                         "Opens ${emulator.name}. ${source.system.note?.replaceFirstChar { it.uppercase() } ?: "Start the game from that app."} " +
                             "Game file: ${romFile.absolutePath}"
+                    emulator.packageName == "dev.asterwake.android" ->
+                        "Opens in Asterwake by title ID. Add the game in Asterwake and tap Prepare first. " +
+                            "If it isn't prepared yet, the game icon shows those steps."
                     else ->
                         "Opens in ${emulator.name}. The game app asks once for file access, then hands the file over."
                 }

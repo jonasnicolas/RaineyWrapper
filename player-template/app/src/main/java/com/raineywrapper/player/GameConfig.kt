@@ -29,6 +29,8 @@ data class GameConfig(
     val systemFiles: List<String>,
     /** Shown before opening an emulator that can't be launched straight into the game (plain Winlator + .exe). */
     val launchHint: String?,
+    /** Switch title ID read when the game was converted, used to start a prepared Asterwake game. */
+    val titleId: String? = null,
 ) {
     data class ExternalEmulator(
         val name: String,
@@ -76,6 +78,7 @@ data class GameConfig(
                 } ?: emptyList(),
                 systemFiles = obj.optJSONArray("systemFiles")?.let { arr -> List(arr.length()) { arr.getString(it) } } ?: emptyList(),
                 launchHint = obj.optString("launchHint").ifEmpty { null },
+                titleId = obj.optString("titleId").ifEmpty { null },
             )
         }
     }
