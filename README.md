@@ -38,8 +38,8 @@ app, or on a computer with the command-line builder.
 | DOS (put DOS games in a dos folder; zips are opened as-is) | DOSBox Pure | `.zip .dosz .exe .com .bat .iso .cue .chd .img .ima` |
 | Xbox | opens in [hakuX](https://heldgames.com/guides/hakux-xbox-android-handhelds), installed separately | `.xiso.iso .iso` |
 | PlayStation 3 (install the PS3 firmware in aPS3e first) | opens in [aPS3e](https://play.google.com/store/apps/details?id=aenu.aps3e), installed separately | `.iso` |
-| Nintendo Switch (install prod.keys in Eden or Asterwake first) | opens in [Eden](https://eden-emu.dev/downloads/) or [Asterwake](https://github.com/Link-248/asterwake/releases), installed separately | `.nsp .xci .nsz .xcz .nca .nro` |
-| Nintendo Switch 2 (Prepare the game in Asterwake first) | opens in [Asterwake](https://github.com/Link-248/asterwake/releases), installed separately | `.nup .nsp .xci .nsz .xcz` |
+| Nintendo Switch (install prod.keys in Eden first; Asterwake also needs the game prepared) | opens in [Eden](https://eden-emu.dev/downloads/) or [Asterwake](https://github.com/Link-248/asterwake/releases), installed separately | `.nsp .xci .nsz .xcz .nca .nro` |
+| Nintendo Switch 2 (add the game in Asterwake and tap Prepare first) | opens in [Asterwake](https://github.com/Link-248/asterwake/releases), installed separately | `.nup .nsp .xci .nsz .xcz` |
 | PC (Windows) (a .exe opens Winlator; convert a Cmod .desktop shortcut for one-tap launch) | opens in [Winlator Cmod](https://github.com/coffincolors/winlator/releases) or [Winlator Ludashi](https://github.com/StevenMXZ/Winlator-Ludashi/releases) or [Winlator](https://github.com/brunodev85/winlator/releases), installed separately | `.exe .desktop` |
 | Nintendo 3DS (Azahar needs a one-time user folder; some games need your 3DS keys or firmware) | opens in [Azahar](https://github.com/azahar-emu/azahar/releases), installed separately | `.3ds .cci .cxi .cia .3dsx .app` |
 | PlayStation Vita (install the game in Vita3K first; Vita3K cannot open a .vpk from another app) | opens in [Vita3K](https://github.com/Vita3K/Vita3K/releases/tag/continuous), installed separately | `.vpk .zip` |
@@ -108,12 +108,18 @@ and 120 Hz.
   Only `.iso` disc images are supported so far; PS3 games stored as a folder (`PS3_GAME`) aren't.
 - Switch games open in [Eden](https://eden-emu.dev/downloads/), which you install separately
   (Standard APK for most handhelds). In Eden, install your own `prod.keys` and firmware before
-  playing. [Asterwake](https://github.com/Link-248/asterwake/releases) can also play some Switch
-  games after you Prepare them there.
+  playing. Eden is the default. [Asterwake](https://github.com/Link-248/asterwake/releases) is
+  offered first only for Switch games it has a profile for, and you can still pick it by hand.
+  Asterwake plays a game that is already added and prepared there; the new icon starts it by
+  title ID. A raw `.xci` or `.nsp` is not handed to Asterwake.
 - Switch 2 games open in [Asterwake](https://github.com/Link-248/asterwake/releases), which you
   install separately. Put your own `prod.keys` in Asterwake (and `title.keys` if it asks), add the
-  game, tap **Prepare**, then convert it in RaineyWrapper. `.nup` files are always Switch 2; other
-  Switch dumps need a folder named `switch2`.
+  game, tap **Prepare**, then convert it in RaineyWrapper. The icon starts the prepared game by
+  title ID. If the dump has no title ID in its name or header, the icon shows the Add game and
+  Prepare steps instead. `.nup` files are always Switch 2; other Switch dumps need a folder named
+  `switch2`.
+- A `.exe` is a PC or DOS program, never a console game. `Setup.exe` and other Windows installers
+  are rejected: install the game first, then pick the game's own `.exe`.
 - PS2 needs a BIOS dumped from your own console: put the 4 MB `.bin` in a `bios` folder (for
   example `ps2/bios`) and RaineyWrapper bundles the one matching the game's region.
 - A Dreamcast BIOS in `bios/dc/` is used automatically when present (optional).

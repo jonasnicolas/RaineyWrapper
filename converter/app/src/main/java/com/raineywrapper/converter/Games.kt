@@ -34,6 +34,8 @@ data class GameSystem(
     val setupSteps: List<String> = emptyList(),
     /** Shown in the game app when the emulator can't be launched straight into the file. `{path}` is the game path. */
     val launchHint: String? = null,
+    /** Switch 1 title IDs Asterwake has a profile for. Other Switch 1 games default to Eden. */
+    val asterwakeTitles: Set<String> = emptySet(),
 ) {
     val coreLibrary get() = core?.let { "lib${it}_libretro_android.so" }
     val isExternal get() = external.isNotEmpty()
@@ -103,6 +105,7 @@ object Systems {
                 note = s.optString("note").ifEmpty { null },
                 setupSteps = s.optJSONArray("setupSteps")?.strings() ?: emptyList(),
                 launchHint = s.optString("launchHint").ifEmpty { null },
+                asterwakeTitles = s.optJSONArray("asterwakeTitles")?.strings()?.map { it.uppercase() }?.toSet() ?: emptySet(),
             )
         }.toList().also { cache = it }
     }
@@ -116,14 +119,33 @@ object Systems {
      */
     fun forFile(context: Context, ext: String, file: File): GameSystem? {
         var candidates = all(context).filter { ext.lowercase() in it.extensions }
+        // A Windows program is never a console game, even if the folder or archive name says Switch or PS3.
+        if (ext.equals("exe", ignoreCase = true)) {
+            candidates = candidates.filter { it.id == "dos" || it.id == "windows" }
+            val folders = folderNames(file)
+            return candidates.firstOrNull { sys -> sys.id == "dos" && folders.any { it in sys.folders } }
+                ?: candidates.firstOrNull { it.id == "windows" }
+                ?: candidates.firstOrNull()
+        }
         if (candidates.size <= 1) return candidates.firstOrNull()
         if (candidates.any { it.id == "gamecube" || it.id == "wii" }) {
             val kind = nintendoDisc(file)
             candidates = candidates.filter { it.id == kind }.ifEmpty { candidates }
         }
         if (candidates.any { it.id == "ps3" } && isPs3Disc(file)) return candidates.first { it.id == "ps3" }
-        val folders = generateSequence(file.parentFile) { it.parentFile }.take(2).map { it.name.lowercase() }.toList()
+        val folders = folderNames(file)
         return candidates.firstOrNull { sys -> folders.any { it in sys.folders } } ?: candidates.first()
+    }
+
+    /**
+     * Folder names used to tell shared extensions apart. An unpacked archive sits in
+     * RaineyWrapper/unpacked/<archive name>, and that archive name is not a system folder.
+     */
+    private fun folderNames(file: File): List<String> {
+        val names = generateSequence(file.parentFile) { it.parentFile }.take(4).map { it.name.lowercase() }.toList()
+        val unpacked = names.indexOf("unpacked")
+        val usable = if (unpacked >= 0) names.drop(unpacked + 1) else names
+        return usable.take(2)
     }
 
     fun supportedExtensions(context: Context) = all(context).flatMap { it.extensions }.toSet() + ARCHIVE_EXTENSIONS
@@ -231,8 +253,12 @@ sealed class GameSource(val file: File, val system: GameSystem) {
             if (ext in TRACK_EXTENSIONS && cue.exists()) {
                 throw UserError("${file.name} is one track of a disc.\n\nPick ${cue.name} instead.")
             }
+            if (isWindowsInstaller(file)) throw UserError(INSTALLER_MESSAGE)
             val system = systemOverride ?: Systems.forFile(context, ext, file)
                 ?: throw UserError("${file.name}: .$ext files aren't supported.")
+            if (ext == "exe" && system.id != "dos" && system.id != "windows") {
+                throw UserError("${file.name} is a Windows program.\n\nA .exe can only be a PC game or a DOS game, not a ${system.name} game.")
+            }
             if (ext == "cue") return Sheet(file, system, parseSheet(file, CUE_FILES))
             if (ext == "gdi") return Sheet(file, system, parseSheet(file, GDI_FILES))
             return Single(file, system)
@@ -316,7 +342,19 @@ fun gameAssets(source: GameSource, title: String, embed: Boolean, emulators: Lis
         .put("system", source.system.id)
         .put("core", source.system.coreLibrary ?: "")
     if (emulators.isNotEmpty()) json.put("external", JSONArray(emulators.map { it.toJson() }))
+    val switchId = if (source.system.id == "switch" || source.system.id == "switch2") SwitchTitleId.of(source.file) else null
+    if (switchId != null) json.put("titleId", switchId)
+    val asterwake = emulators.any { it.packageName == "dev.asterwake.android" }
     val hint = source.system.launchHint?.replace("{path}", source.file.absolutePath)
+        ?: if (asterwake && switchId == null) {
+            "${source.system.name} opens in Asterwake after the game is prepared.\n\n" +
+                "1. Open Asterwake.\n" +
+                "2. Tap Add game and pick this dump.\n" +
+                "3. Tap Prepare and wait until it finishes.\n" +
+                "4. Open this icon again.\n\n" +
+                "Game file:\n${source.file.absolutePath}"
+        } else null
+    val launchHint = hint
         ?: if (emulators.any { it.openApp } && source.system.id == "windows") {
             "This PC game opens in Winlator.\n\n" +
                 "Winlator cannot be launched straight into a .exe from another app, so start the game inside Winlator.\n\n" +
@@ -328,7 +366,7 @@ fun gameAssets(source: GameSource, title: String, embed: Boolean, emulators: Lis
                 "That app cannot be launched straight into this file, so start the game from there.\n\n" +
                 "Game file:\n${source.file.absolutePath}"
         } else null
-    if (hint != null) json.put("launchHint", hint)
+    if (launchHint != null) json.put("launchHint", launchHint)
     val assets = mutableListOf<ApkPatcher.Asset>()
 
     if (!embed) {

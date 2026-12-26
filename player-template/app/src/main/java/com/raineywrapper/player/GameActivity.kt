@@ -321,7 +321,7 @@ class GameActivity : ComponentActivity() {
             showMessage("${config.title}\n\nThis game needs $names installed to play.", "Quit") { finishAndRemoveTask() }
             return
         }
-        val titleId = vitaTitleId(file.name)
+        val titleId = launchTitleId(file)
         val emulator = installed.firstOrNull { !it.titleId || titleId != null } ?: installed.first()
         if (emulator.titleId && titleId != null) {
             val intent = Intent(emulator.action)
@@ -396,9 +396,15 @@ class GameActivity : ComponentActivity() {
         return DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", docId)
     }
 
-    /** Vita Title IDs look like PCSE00546: four letters and five digits. */
-    private fun vitaTitleId(name: String) =
-        Regex("""\b([A-Za-z]{4}\d{5})\b""").find(name)?.groupValues?.get(1)?.uppercase()
+    /** Title ID used to start an already prepared game. Switch IDs are 16 hex digits; Vita IDs look like PCSE00546. */
+    private fun launchTitleId(file: File): String? {
+        config.titleId?.let { return it.uppercase() }
+        if (config.system == "switch" || config.system == "switch2") {
+            return Regex("""(?i)(?<![0-9A-F])((?:0100|0400)[0-9A-F]{12})(?![0-9A-F])""")
+                .find(file.name)?.groupValues?.get(1)?.uppercase()
+        }
+        return Regex("""\b([A-Za-z]{4}\d{5})\b""").find(file.name)?.groupValues?.get(1)?.uppercase()
+    }
 
     private fun isInstalled(emulator: GameConfig.ExternalEmulator) = try {
         // Match the activity as well as the package: Eden Optimized shares Genshin Impact's id.
